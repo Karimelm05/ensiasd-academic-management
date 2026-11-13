@@ -1,0 +1,187 @@
+% Academic Project Report - LaTeX
+\documentclass[12pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{biblatex}
+\addbibresource{references.bib}
+
+\geometry{margin=1in}
+\setstretch{1.15}
+
+% Heading styles
+\titleformat{\chapter}[hang]{\normalfont\huge\bfseries}{\thechapter.}{1em}{}
+
+% Code listing style
+\lstset{basicstyle=\ttfamily\small,breaklines=true}
+
+\begin{document}
+
+% Cover page
+\begin{titlepage}
+  \centering
+  {\LARGE \textbf{ENSIASD Academic Management System}}\\[1.5cm]
+  {\Large \textbf{Project Report}}\\[1cm]
+
+  \vspace{1cm}
+  \textbf{Title:} AI-Powered Timetable Generation and Event Management\\[0.5cm]
+
+  \vfill
+  \textbf{Team Members:} ELHIRI Rida, SLAOUI Mohamed, BENNANE Salma, JAAOUANE Sofia\\[0.3cm]
+  \textbf{Supervisor:} SAAD Basma\\[0.3cm]
+  \textbf{Institution:} ENSIAS / ENSIASD Project\\[0.3cm]
+  \textbf{Academic Year:} 2025--2026\\[0.3cm]
+
+  \vspace{0.5cm}
+  \today\\
+\end{titlepage}
+
+% Abstract
+\begin{abstract}
+\noindent
+This report documents the design, implementation, and evaluation of the ENSIASD Academic Management System, with emphasis on Phase 5 (AI-powered timetable generation using Google OR-Tools) and Phase 6 (Event Management System). The work addresses scheduling complexity for a multi-role academic environment (admins, professors, students) and aims to provide robust constraint-based timetable generation, conflict detection, and event scheduling features. Objectives include creating a modular REST API backend, a TypeScript/Next.js frontend, implementing an OR-Tools solver service, and validating functionality through seeded scenarios. Methodology covers requirements analysis, constraint modelling, solver integration, API design, and front-end integration. Results demonstrate successful automatic timetable generation, publish workflows, and a flexible event management subsystem. The appendices include architecture diagrams, API references, and key code excerpts.
+\end{abstract}
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\chapter{Introduction}
+\label{chap:intro}
+\noindent
+This project provides a full-stack academic management platform. The backend is implemented with Flask and SQLAlchemy, supporting modular blueprints, migration via Alembic, and an AI solver service built with Google OR-Tools. The frontend is a Next.js (TypeScript) application using Tailwind CSS and componentized UI.
+
+\section{Context and Motivation}
+\noindent
+Scheduling in higher education is complex due to constraints on rooms, professors, student cohorts, and assessment events. Manual scheduling is time-consuming and error-prone; therefore, automated, constraint-aware solutions can substantially reduce administrative effort and improve resource utilization.
+
+\chapter{Literature Review}
+\label{chap:lit}
+\noindent
+Automated timetable generation has been studied extensively in operations research and educational administration. Methods include integer programming, graph colouring heuristics, metaheuristics, and constraint programming. Google OR-Tools provides both CP-SAT and routing/assignment solvers that are well-suited for the problem classes encountered in academic timetabling \cite{ortools}.
+
+\chapter{Specifications}
+\label{chap:specs}
+\section{Functional Requirements}
+\begin{itemize}[noitemsep]
+  \item User management (Admin, Professor, Student).
+  \item Define scheduling constraints (availability, room capacity, module linkage).
+  \item Request timetable generation with progress tracking and publish/unpublish.
+  \item Event creation and scheduling (exams, TPs, workshops) with conflict detection.
+  \item REST API endpoints for all major features.
+\end{itemize}
+
+\section{Non-Functional Requirements}
+\noindent
+Scalability, reliability, clear API documentation, modular codebase, and maintainability.
+
+\chapter{Methodology}
+\label{chap:method}
+\section{Analysis and Design}
+\noindent
+We carried out a component-based analysis of the codebase to identify domain models, API boundaries, and solver interface. The backend follows a blueprint/controller/service pattern; the AI-generation logic is encapsulated in `app/services/ai_timetable_generator.py` and is invoked by admin routes in `app/routes/admin/`.
+
+\section{Constraint Modelling}
+\noindent
+Constraints modelled include: professor availability, room capacities, element-module links, conflict avoidance for student groups, and event-specific constraints. The solver encodes hard constraints as infeasible penalties and soft constraints with objective terms.
+
+\chapter{Implementation}
+\label{chap:impl}
+\section{Backend}
+\subsection{Architecture}
+\noindent
+The backend is a Flask REST API with the following core modules:
+\begin{itemize}[noitemsep]
+  \item `app/models.py` — SQLAlchemy models for users, modules, classrooms, events, schedules.
+  \item `app/controllers/` — Controllers handling business logic, separated per domain and admin features.
+  \item `app/routes/` — Blueprints wiring the API routes.
+  \item `app/services/ai_timetable_generator.py` — OR-Tools based solver and scheduler.
+\end{itemize}
+
+\subsection{Key Endpoints}
+\noindent
+Example endpoints (see backend/README for full list): `GET /api/v1/timetable-generation/{id}/schedules`, `POST /api/v1/timetable-generation/requests`, `POST /api/v1/scheduling-constraints/global/default`.
+
+\section{Frontend}
+\noindent
+The frontend uses Next.js App Router and organizes UI components under the `components/` folder. Pages under `app/` correspond to major roles (admin, professor, student) and consume the backend API to display schedules, generate requests, and manage events.
+
+\section{Integration Points}
+\noindent
+The primary integration point is the timetable generation request lifecycle: the frontend posts generation requests to the backend API, which runs the solver (synchronously or asynchronously depending on load), stores results, and exposes schedules for viewing and publishing.
+
+\chapter{Results}
+\label{chap:results}
+\noindent
+Results include automated generation of conflict-free schedules for seeded datasets and a working event management subsystem. Example metrics to collect (recommended for future experimental evaluation): run-time vs number of constraints, percentage of hard-constraint satisfaction, and human editing time after generation.
+
+\begin{figure}[H]
+  \centering
+  % Placeholder: include a solver architecture diagram if available
+  \fbox{\parbox[c][4cm][c]{0.8\textwidth}{\centering Architecture / Data Flow Diagram (add image here)}}
+  \caption{High-level Solver and API Integration}
+  \label{fig:solver_arch}
+\end{figure}
+
+\chapter{Conclusion}
+\label{chap:concl}
+\noindent
+The ENSIASD Academic Management System successfully implements an end-to-end solution for timetable generation and event management. The modular architecture facilitates further improvements—such as distributed solving, richer soft-constraint tuning, and improved UI workflows.
+
+\section{Future Work}
+\begin{itemize}[noitemsep]
+  \item Formal experimental evaluation with multiple real datasets.
+  \item Asynchronous job queue for large-scale generation requests (Celery/RQ).
+  \item UX improvements for conflict resolution and manual overrides.
+  \item Export/import to common academic scheduling formats.
+\end{itemize}
+
+\chapter{References}
+\printbibliography
+
+\appendix
+\chapter{Project Structure and Important Files}
+\noindent
+Key files and their locations:
+\begin{longtable}{p{0.3\textwidth} p{0.6\textwidth}}
+\textbf{Backend README} & backend/README.md \\
+\textbf{Backend entry} & backend/run.py \\
+\textbf{Models} & backend/app/models.py \\
+\textbf{AI service} & backend/app/services/ai_timetable_generator.py \\
+\textbf{Admin controllers} & backend/app/controllers/admin/ \\
+\textbf{Frontend} & frontend/ (Next.js, app/, components/) \\
+\end{longtable}
+
+\chapter{API Quick Reference}
+\noindent
+For full API details see `backend/docs/PHASE5_API_REFERENCE.md` and `backend/docs/PHASE6_API_REFERENCE.md`. Example endpoints:
+\begin{itemize}[noitemsep]
+  \item `GET /api/v1/timetable-generation/{id}/schedules`
+  \item `POST /api/v1/timetable-generation/requests`
+  \item `POST /api/v1/scheduling-constraints/global/default`
+\end{itemize}
+
+\chapter{Code Excerpts}
+\label{appendix:code}
+Example: service entry point (excerpt)
+\begin{lstlisting}
+from app.services.ai_timetable_generator import AITimetableGenerator
+
+def generate(request_data):
+    gen = AITimetableGenerator(request_data)
+    result = gen.solve()
+    return result
+\end{lstlisting}
+
+\end{document}

@@ -1,0 +1,584 @@
+"use client"
+
+import { useState, useEffect } from "react"
+import axios from "@/lib/axios"
+import { DashboardHeader } from "@/components/dashboard-header"
+import { Card, CardContent } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Badge } from "@/components/ui/badge"
+import { Plus, Search, Sparkles, Eye, Calendar, Clock, AlertTriangle, CheckCircle2, XCircle, Loader2, Play, RefreshCw } from "lucide-react"
+import { toast } from "@/hooks/use-toast"
+import { ScheduleCalendar } from "@/components/schedule-calendar"
+
+export default function TimetablePage() {
+  const [generations, setGenerations] = useState<any[]>([])
+  const [sessions, setSessions] = useState<any[]>([])
+  const [academicSessions, setAcademicSessions] = useState<any[]>([])
+  const [majors, setMajors] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+  const [searchQuery, setSearchQuery] = useState("")
+  const [isGenerateDialogOpen, setIsGenerateDialogOpen] = useState(false)
+  const [selectedGeneration, setSelectedGeneration] = useState<any>(null)
+  const [generatingStatus, setGeneratingStatus] = useState<string | null>(null)
+  const [activeTab, setActiveTab] = useState("generations")
+  const [formData, setFormData] = useState({
+    academic_session_id: "",
+    major_id: "",
+    generation_mode: "full_generation",
+    algorithm_choice: "or_tools",
+    priority_mode: "balance_workload"
+  })
+
+  useEffect(() => {
+    fetchGenerations()
+    fetchAcademicSessions()
+    fetchMajors()
+  }, [])
+
+  const fetchGenerations = async () => {
+    try {
+      const response = await axios.get("/timetable-generation/requests")
+      setGenerations(response.data)
+      
+    } catch (error) {
+      toast({ title: "Error", description: "Failed to fetch generations", variant: "destructive" })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const fetchAcademicSessions = async () => {
+    try {
+      const response = await axios.get("/academic-sessions")
+      setAcademicSessions(response.data)
+      if (response.data.length > 0) {
+        setFormData(prev => ({ ...prev, academic_session_id: response.data[0].id.toString() }))
+      }
+    } catch (error) {
+      console.error("Failed to fetch academic sessions", error)
+    }
+  }
+
+  const fetchMajors = async () => {
+    try {
+      const response = await axios.get("/majors")
+      setMajors(response.data)
+    } catch (error) {
+      console.error("Failed to fetch majors", error)
+    }
+  }
+
+  const fetchSchedules = async (generationId: string) => {
+    try {
+      const response = await axios.get(`/timetable-generation/${generationId}/schedules`)
+      console.log("Fetched schedules:", response.data)
+      setSessions(Array.isArray(response.data) ? response.data : [])
+    } catch (error) {
+      console.error("Failed to fetch schedules:", error)
+      toast({ title: "Error", description: "Failed to fetch schedules", variant: "destructive" })
+    }
+  }
+
+  const handleGenerate = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setGeneratingStatus("queued")
+    try {
+      const response = await axios.post("/timetable-generation/requests", formData)
+      toast({ title: "Success", description: "Timetable generation started!" })
+      setGeneratingStatus("processing")
+      handleCloseDialog()
+      
+      // Poll for completion
+      const interval = setInterval(async () => {
+        try {
+          const genResponse = await axios.get(`/timetable-generation/requests/${response.data.request_id}`)
+          if (genResponse.data.status === "completed") {
+            setGeneratingStatus(null)
+            clearInterval(interval)
+            fetchGenerations()
+            toast({ title: "Completed!", description: "Timetable generated successfully" })
+          } else if (genResponse.data.status === "failed") {
+            setGeneratingStatus(null)
+            clearInterval(interval)
+            toast({ title: "Failed", description: genResponse.data.error_message || "Generation failed", variant: "destructive" })
+          }
+        } catch (pollError) {
+          clearInterval(interval)
+          setGeneratingStatus(null)
+        }
+      }, 3000)
+
+      setTimeout(() => {
+        clearInterval(interval)
+        setGeneratingStatus(null)
+      }, 120000) // Stop after 2 minutes
+    } catch (error: any) {
+      setGeneratingStatus(null)
+      toast({ title: "Error", description: error.response?.data?.error || "Generation failed", variant: "destructive" })
+    }
+  }
+
+  const handleViewSchedules = async (generation: any) => {
+    console.log("=== VIEWING SCHEDULES FOR GENERATION ===")
+    console.log("Generation:", generation)
+    setSelectedGeneration(generation)
+    setActiveTab("calendar") // Switch to calendar tab
+    await fetchSchedules(generation.generation_id)
+    console.log("=== SESSIONS STATE AFTER FETCH ===")
+    console.log("Sessions count:", sessions.length)
+    console.log("Sessions:", sessions)
+  }
+
+  const handleBackToGenerations = () => {
+    setSelectedGeneration(null)
+    setSessions([])
+    setActiveTab("generations")
+  }
+
+  const handlePublish = async (generationId: string) => {
+    if (!confirm("Publish this timetable to all users?")) return
+    try {
+      await axios.post(`/timetable-generation/${generationId}/publish`)
+      toast({ title: "Success", description: "Timetable published successfully" })
+      fetchGenerations()
+    } catch (error: any) {
+      toast({ title: "Error", description: error.response?.data?.error || "Publish failed", variant: "destructive" })
+    }
+  }
+
+  const handleCloseDialog = () => {
+    setIsGenerateDialogOpen(false)
+    setFormData({
+      academic_session_id: academicSessions[0]?.id?.toString() || "",
+      major_id: "",
+      generation_mode: "full_generation",
+      algorithm_choice: "or_tools",
+      priority_mode: "balance_workload"
+    })
+  }
+
+  const getStatusBadge = (status: string) => {
+    const styles: any = {
+      completed: "bg-green-100 text-green-700",
+      failed: "bg-red-100 text-red-700",
+      processing: "bg-blue-100 text-blue-700",
+      queued: "bg-yellow-100 text-yellow-700",
+      cancelled: "bg-gray-100 text-gray-700"
+    }
+    return (
+      <Badge className={styles[status] || "bg-gray-100 text-gray-700"}>
+        {status}
+      </Badge>
+    )
+  }
+
+  const filteredGenerations = generations.filter(g =>
+    (g.academic_session_name || "").toLowerCase().includes(searchQuery.toLowerCase())
+  )
+
+  return (
+    <div className="min-h-screen bg-background">
+      <DashboardHeader 
+        title="AI Timetable Generator" 
+        subtitle="Generate optimized timetables using AI algorithms" 
+      />
+
+      <div className="p-4 lg:p-6 space-y-6 animate-fade-in">
+        {/* Stats */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <Card className="border-border/50 shadow-sm card-hover">
+            <CardContent className="p-4 flex items-center gap-4">
+              <div className="p-3 rounded-xl bg-purple-100 text-purple-600">
+                <Sparkles className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="text-2xl font-bold">{generations.length}</div>
+                <div className="text-sm text-muted-foreground">Total Generations</div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="border-border/50 shadow-sm card-hover">
+            <CardContent className="p-4 flex items-center gap-4">
+              <div className="p-3 rounded-xl bg-green-100 text-green-600">
+                <CheckCircle2 className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="text-2xl font-bold">
+                  {generations.filter(g => g.status === "completed").length}
+                </div>
+                <div className="text-sm text-muted-foreground">Completed</div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="border-border/50 shadow-sm card-hover">
+            <CardContent className="p-4 flex items-center gap-4">
+              <div className="p-3 rounded-xl bg-blue-100 text-blue-600">
+                <Clock className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="text-2xl font-bold">
+                  {generations.filter(g => g.status === "processing" || g.status === "queued").length}
+                </div>
+                <div className="text-sm text-muted-foreground">In Progress</div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="border-border/50 shadow-sm card-hover">
+            <CardContent className="p-4 flex items-center gap-4">
+              <div className="p-3 rounded-xl bg-red-100 text-red-600">
+                <AlertTriangle className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="text-2xl font-bold">
+                  {generations.reduce((acc, g) => acc + (g.unresolved_conflicts || 0), 0)}
+                </div>
+                <div className="text-sm text-muted-foreground">Total Conflicts</div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Main Content */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+          <TabsList>
+            <TabsTrigger value="generations">Generation History</TabsTrigger>
+            <TabsTrigger value="schedules">Generated Schedules</TabsTrigger>
+            <TabsTrigger value="calendar">Calendar View</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="generations" className="space-y-4">
+            <Card className="border-border/50 shadow-sm">
+              <CardContent className="p-0">
+                {/* Search & Actions Bar */}
+                <div className="p-4 border-b border-border/50">
+                  <div className="flex flex-col lg:flex-row gap-4 items-start lg:items-center justify-between">
+                    <div className="relative w-full lg:w-96">
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      <Input
+                        placeholder="Search generations..."
+                        className="pl-10 h-10 bg-muted/30 border-border/50 focus:bg-background"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                      />
+                    </div>
+
+                    <Dialog open={isGenerateDialogOpen} onOpenChange={setIsGenerateDialogOpen}>
+                      <DialogTrigger asChild>
+                        <Button className="gap-2 shadow-md shadow-primary/20">
+                          {generatingStatus ? (
+                            <><Loader2 className="w-4 h-4 animate-spin" /> Generating...</>
+                          ) : (
+                            <><Play className="w-4 h-4" /> Generate Timetable</>
+                          )}
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-md">
+                        <DialogHeader>
+                          <DialogTitle>Generate New Timetable</DialogTitle>
+                        </DialogHeader>
+                        <form onSubmit={handleGenerate} className="space-y-4 py-4">
+                          <div className="space-y-2">
+                            <Label>Academic Session *</Label>
+                            <Select 
+                              value={formData.academic_session_id} 
+                              onValueChange={(value) => setFormData({ ...formData, academic_session_id: value })}
+                            >
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select session" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {academicSessions.map((session) => (
+                                  <SelectItem key={session.id} value={session.id.toString()}>
+                                    {session.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label>Major *</Label>
+                            <Select 
+                              value={formData.major_id} 
+                              onValueChange={(value) => setFormData({ ...formData, major_id: value })}
+                            >
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select major" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {majors.map((major) => (
+                                  <SelectItem key={major.id} value={major.id.toString()}>
+                                    {major.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <p className="text-xs text-muted-foreground">
+                              All modules, professors, and students for this major will be included
+                            </p>
+                          </div>
+                          
+                          <div className="space-y-2">
+                            <Label>Generation Mode</Label>
+                            <Select 
+                              value={formData.generation_mode} 
+                              onValueChange={(value) => setFormData({ ...formData, generation_mode: value })}
+                            >
+                              <SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="full_generation">Full Generation</SelectItem>
+                                <SelectItem value="partial_update">Partial Update</SelectItem>
+                                <SelectItem value="conflict_resolution">Conflict Resolution</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label>Algorithm</Label>
+                            <Select 
+                              value={formData.algorithm_choice} 
+                              onValueChange={(value) => setFormData({ ...formData, algorithm_choice: value })}
+                            >
+                              <SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="or_tools">OR-Tools (Recommended)</SelectItem>
+                                <SelectItem value="genetic_algorithm">Genetic Algorithm</SelectItem>
+                                <SelectItem value="simulated_annealing">Simulated Annealing</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label>Priority Mode</Label>
+                            <Select 
+                              value={formData.priority_mode} 
+                              onValueChange={(value) => setFormData({ ...formData, priority_mode: value })}
+                            >
+                              <SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="balance_workload">Balance Workload</SelectItem>
+                                <SelectItem value="minimize_conflicts">Minimize Conflicts</SelectItem>
+                                <SelectItem value="maximize_efficiency">Maximize Efficiency</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+
+                          <div className="flex gap-2 pt-4">
+                            <Button variant="outline" className="flex-1" onClick={handleCloseDialog}>
+                              Cancel
+                            </Button>
+                            <Button type="submit" className="flex-1">
+                              Generate
+                            </Button>
+                          </div>
+                        </form>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
+                </div>
+
+                {/* Table */}
+                {loading ? (
+                  <div className="p-8 text-center text-muted-foreground">Loading...</div>
+                ) : (
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="border-border/50 hover:bg-transparent">
+                        <TableHead>Generation ID</TableHead>
+                        <TableHead>Academic Session</TableHead>
+                        <TableHead>Algorithm</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead>Schedules</TableHead>
+                        <TableHead>Conflicts</TableHead>
+                        <TableHead>Success Rate</TableHead>
+                        <TableHead className="text-right">Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredGenerations.map((gen) => (
+                        <TableRow key={gen.id} className="border-border/50 hover:bg-muted/30">
+                          <TableCell className="font-mono text-xs">{gen.generation_id?.substring(0, 8)}...</TableCell>
+                          <TableCell className="font-medium">{gen.academic_session_name}</TableCell>
+                          <TableCell className="capitalize">{gen.algorithm_choice}</TableCell>
+                          <TableCell>{getStatusBadge(gen.status)}</TableCell>
+                          <TableCell>{gen.total_schedules_created || 0}</TableCell>
+                          <TableCell>
+                            <span className={gen.unresolved_conflicts > 0 ? "text-red-600 font-semibold" : ""}>
+                              {gen.unresolved_conflicts || 0}
+                            </span>
+                          </TableCell>
+                          <TableCell>
+                            <span className={gen.success_rate >= 90 ? "text-green-600 font-semibold" : ""}>
+                              {gen.success_rate ? `${(gen.success_rate / 10).toFixed(1)}%` : "N/A"}
+                            </span>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleViewSchedules(gen)}
+                              className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                            >
+                              <Eye className="h-4 w-4" />
+                            </Button>
+                            {gen.status === "completed" && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handlePublish(gen.generation_id)}
+                                className="text-green-600 hover:text-green-700 hover:bg-green-50"
+                              >
+                                <CheckCircle2 className="h-4 w-4" />
+                              </Button>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="schedules" className="space-y-4">
+            <Card className="border-border/50 shadow-sm">
+              <CardContent className="p-6">
+                {selectedGeneration ? (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h3 className="text-lg font-semibold">
+                          Generated Schedules - {selectedGeneration.academic_session_name}
+                        </h3>
+                        <p className="text-sm text-muted-foreground">
+                          {sessions.length} schedules created
+                        </p>
+                      </div>
+                      <Button variant="outline" onClick={() => setSelectedGeneration(null)}>
+                        <RefreshCw className="w-4 h-4 mr-2" />
+                        Back to Generations
+                      </Button>
+                    </div>
+
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Date</TableHead>
+                          <TableHead>Time</TableHead>
+                          <TableHead>Type</TableHead>
+                          <TableHead>Module</TableHead>
+                          <TableHead>Professor</TableHead>
+                          <TableHead>Classroom</TableHead>
+                          <TableHead>Status</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {sessions.map((schedule) => (
+                          <TableRow key={schedule.id}>
+                            <TableCell>{new Date(schedule.date).toLocaleDateString()}</TableCell>
+                            <TableCell className="font-mono text-sm">
+                              {schedule.start_time} - {schedule.end_time}
+                            </TableCell>
+                            <TableCell>
+                              <Badge variant="outline" className="capitalize">
+                                {schedule.session_type}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="font-medium">{schedule.module_name}</TableCell>
+                            <TableCell>{schedule.professor_name}</TableCell>
+                            <TableCell>{schedule.classroom_name}</TableCell>
+                            <TableCell>
+                              <Badge variant="outline" className={
+                                schedule.status === "confirmed" ? "bg-green-100 text-green-700" : ""
+                              }>
+                                {schedule.status}
+                              </Badge>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                ) : (
+                  <div className="text-center py-12 text-muted-foreground">
+                    <Calendar className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                    <p>Select a generation from the history to view schedules</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="calendar" className="space-y-4">
+            <Card className="border-border/50 shadow-sm">
+              <CardContent className="p-6">
+                {selectedGeneration && sessions.length > 0 ? (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h3 className="text-lg font-semibold">
+                          Calendar View - {selectedGeneration.academic_session_name}
+                        </h3>
+                        <p className="text-sm text-muted-foreground">
+                          Weekly schedule visualization
+                        </p>
+                      </div>
+                      <Button variant="outline" onClick={handleBackToGenerations}>
+                        <RefreshCw className="w-4 h-4 mr-2" />
+                        Back to Generations
+                      </Button>
+                    </div>
+
+                    <ScheduleCalendar 
+                      sessions={(() => {
+                        const mapped = sessions.map(s => ({
+                          id: s.id.toString(),
+                          moduleId: s.module_id?.toString() || "",
+                          moduleName: s.module_name || "Unknown Module",
+                          type: s.session_type as any,
+                          professorId: s.professor_id?.toString() || "",
+                          professorName: s.professor_name || "TBD",
+                          roomId: s.classroom_id?.toString() || "",
+                          roomName: s.classroom_name || "TBD",
+                          groupName: s.group_name || "All",
+                          date: s.date,
+                          startTime: s.start_time,
+                          endTime: s.end_time,
+                          duration: 2,
+                          status: s.status === "confirmed" ? "scheduled" : "pending"
+                        }))
+                        console.log("=== MAPPED SESSIONS FOR CALENDAR ===")
+                        console.log("Raw sessions:", sessions)
+                        console.log("Mapped sessions:", mapped)
+                        console.log("Sample dates:", mapped.slice(0, 3).map(s => ({ date: s.date, startTime: s.startTime })))
+                        return mapped
+                      })()}
+                    />
+                  </div>
+                ) : (
+                  <div className="text-center py-12 text-muted-foreground">
+                    <Calendar className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                    <p>Select a generation from the history to view calendar</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,34 @@
+# Flask Core
+Flask==3.0.0
+Flask-SQLAlchemy==3.1.1
+Flask-Migrate==4.0.5
+
+# Database
+mysql-connector-python==9.0.0
+SQLAlchemy==2.0.23
+SQLAlchemy-Utils==0.41.1
+
+# Environment & Config
+python-dotenv==1.0.0
+
+# Security
+Werkzeug==3.0.1
+
+# HTTP Requests
+requests==2.31.0
+
+# Data Processing
+PyYAML==6.0.1
+
+# AI & Optimization
+ortools==9.8.3296
+
+# Migration Support
+alembic==1.13.1
+
+# CORS Support
+Flask-CORS
+
+
+# Email Support
+Flask-Mail==0.9.1

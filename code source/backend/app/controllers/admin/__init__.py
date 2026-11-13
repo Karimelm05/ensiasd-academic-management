@@ -1,0 +1,37 @@
+from app.controllers import user_controller
+from app.controllers.admin import (
+    admin_controller,
+    academic_session_controller,
+    major_controller,
+    classroom_controller,
+    module_controller,
+    element_controller,
+    module_element_controller,
+    professor_type_controller,
+    professor_controller,
+    professor_availability_controller,
+    teaching_assignment_controller,
+    scheduling_constraint_controller,
+    timetable_generation_controller,
+    event_controller,
+    event_schedule_controller,
+)
+
+__all__ = [
+    'user_controller',
+    'admin_controller',
+    'academic_session_controller',
+    'major_controller',
+    'classroom_controller',
+    'module_controller',
+    'element_controller',
+    'module_element_controller',
+    'professor_type_controller',
+    'professor_controller',
+    'professor_availability_controller',
+    'teaching_assignment_controller',
+    'scheduling_constraint_controller',
+    'timetable_generation_controller',
+    'event_controller',
+    'event_schedule_controller',
+]

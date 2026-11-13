@@ -1,0 +1,601 @@
+openapi: 3.0.0
+info:
+  title: Scheduler API
+  version: "1.0.0"
+  description: "OpenAPI definition generated from Flask blueprints in the project."
+servers:
+  - url: http://localhost:5000
+paths:
+  /:
+    get:
+      summary: Index
+      responses:
+        "200":
+          description: Welcome message
+          content:
+            application/json:
+              schema:
+                type: object
+  /health:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: Service status
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /api/v1/users:
+    get:
+      summary: Get all users
+      responses:
+        "200":
+          description: A list of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
+  /api/v1/users/{user_id}:
+    get:
+      summary: Get user by id
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: A user object
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /api/v1/admin/login:
+    post:
+      summary: Admin login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminLogin"
+            example:
+              username: admin
+              password: secret
+      responses:
+        "200":
+          description: Login success
+
+  /api/v1/admin/dashboard:
+    get:
+      summary: Admin dashboard
+      responses:
+        "200":
+          description: Dashboard data
+
+  /api/v1/admin/{admin_id}:
+    get:
+      summary: Get admin by id
+      parameters:
+        - name: admin_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Admin object
+
+  /api/v1/admin/logs:
+    get:
+      summary: Get system logs
+      responses:
+        "200":
+          description: A list of log lines
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  logs:
+                    type: array
+                    items:
+                      type: string
+
+  /api/v1/academic-sessions:
+    get:
+      summary: Get all academic sessions
+      responses:
+        "200":
+          description: list
+    post:
+      summary: Create academic session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcademicSession"
+            example:
+              name: "2025-2026"
+              active: true
+
+  /api/v1/academic-sessions/{session_id}:
+    get:
+      summary: Get academic session
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: session
+    put:
+      summary: Update academic session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcademicSession"
+    delete:
+      summary: Delete academic session
+
+  /api/v1/academic-sessions/active:
+    get:
+      summary: Get active academic session
+      responses:
+        "200":
+          description: active session
+
+  /api/v1/majors:
+    get:
+      summary: Get all majors
+      responses:
+        "200":
+          description: list
+    post:
+      summary: Create major
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Major"
+            example:
+              name: "Computer Science"
+
+  /api/v1/majors/{major_id}:
+    get:
+      summary: Get major
+      parameters:
+        - name: major_id
+          in: path
+          required: true
+          schema:
+            type: integer
+    put:
+      summary: Update major
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Major"
+    delete:
+      summary: Delete major
+
+  /api/v1/majors/academic-year/{academic_year}:
+    get:
+      summary: Get majors by academic year
+      parameters:
+        - name: academic_year
+          in: path
+          required: true
+          schema:
+            type: string
+
+  /api/v1/majors/{major_id}/modules:
+    get:
+      summary: Get modules for a major
+      parameters:
+        - name: major_id
+          in: path
+          required: true
+          schema:
+            type: integer
+
+  /api/v1/classrooms:
+    get:
+      summary: Get classrooms
+    post:
+      summary: Create classroom
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Classroom"
+
+  /api/v1/classrooms/{classroom_id}:
+    get:
+      summary: Get classroom
+    put:
+      summary: Update classroom
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Classroom"
+    delete:
+      summary: Delete classroom
+
+  /api/v1/classrooms/building/{building}:
+    get:
+      summary: Get classrooms by building
+  /api/v1/classrooms/capacity/{min_capacity}:
+    get:
+      summary: Get classrooms by minimum capacity
+      parameters:
+        - name: min_capacity
+          in: path
+          required: true
+          schema:
+            type: integer
+  /api/v1/classrooms/available:
+    get:
+      summary: Get available classrooms
+
+  /api/v1/modules:
+    get:
+      summary: Get modules
+    post:
+      summary: Create module
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Module"
+
+  /api/v1/modules/{module_id}:
+    get:
+      summary: Get module
+    put:
+      summary: Update module
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Module"
+    delete:
+      summary: Delete module
+
+  /api/v1/modules/major/{major_id}:
+    get:
+      summary: Get modules by major
+
+  /api/v1/modules/{module_id}/elements:
+    get:
+      summary: Get module elements
+
+  /api/v1/elements:
+    get:
+      summary: Get elements
+    post:
+      summary: Create element
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Element"
+
+  /api/v1/elements/{element_id}:
+    get:
+      summary: Get element
+    put:
+      summary: Update element
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Element"
+    delete:
+      summary: Delete element
+
+  /api/v1/elements/{element_id}/usage:
+    get:
+      summary: Get element usage
+
+  /api/v1/elements/search/{query}:
+    get:
+      summary: Search elements
+
+  /api/v1/module-elements:
+    get:
+      summary: Get module-element associations
+    post:
+      summary: Create module-element
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModuleElement"
+
+  /api/v1/module-elements/{module_element_id}:
+    get:
+      summary: Get module-element
+    put:
+      summary: Update module-element
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModuleElement"
+    delete:
+      summary: Delete module-element
+
+  /api/v1/module-elements/module/{module_id}:
+    get:
+      summary: Get module elements by module
+  /api/v1/module-elements/element/{element_id}:
+    get:
+      summary: Get module elements by element
+
+  /api/v1/professor-types:
+    get:
+      summary: Get professor types
+    post:
+      summary: Create professor type
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfessorType"
+
+  /api/v1/professor-types/{professor_type_id}:
+    get:
+      summary: Get professor type
+    put:
+      summary: Update professor type
+    delete:
+      summary: Delete professor type
+
+  /api/v1/professors:
+    get:
+      summary: Get professors
+    post:
+      summary: Create professor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Professor"
+
+  /api/v1/professors/{professor_id}:
+    get:
+      summary: Get professor
+    put:
+      summary: Update professor
+    delete:
+      summary: Delete professor
+
+  /api/v1/professors/{professor_id}/workload:
+    get:
+      summary: Get professor workload
+
+  /api/v1/availabilities/professors/{professor_id}:
+    get:
+      summary: Get professor availabilities
+
+  /api/v1/availabilities:
+    post:
+      summary: Create availability
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Availability"
+
+  /api/v1/availabilities/{availability_id}:
+    put:
+      summary: Update availability
+    delete:
+      summary: Delete availability
+
+  /api/v1/availabilities/professors/{professor_id}/weekly-schedule:
+    post:
+      summary: Set weekly schedule for professor
+
+  /api/v1/students:
+    get:
+      summary: Get students
+    post:
+      summary: Create student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Student"
+
+  /api/v1/students/bulk:
+    post:
+      summary: Bulk create students
+
+  /api/v1/students/{student_id}:
+    get:
+      summary: Get student
+    put:
+      summary: Update student
+    delete:
+      summary: Delete student
+
+  /api/v1/students/major/{major_id}:
+    get:
+      summary: Get students by major
+
+  /api/v1/teaching-assignments:
+    get:
+      summary: Get teaching assignments
+    post:
+      summary: Create teaching assignment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeachingAssignment"
+
+  /api/v1/teaching-assignments/{assignment_id}:
+    get:
+      summary: Get teaching assignment
+    delete:
+      summary: Delete teaching assignment
+
+  /api/v1/teaching-assignments/professors/{professor_id}:
+    get:
+      summary: Get professor teaching assignments
+
+  /api/v1/teaching-assignments/module-elements/{module_element_id}:
+    get:
+      summary: Get module-element teaching assignments
+
+  /api/v1/teaching-assignments/unassigned:
+    get:
+      summary: Get unassigned module elements
+
+  /api/v1/teaching-assignments/available-professors:
+    get:
+      summary: Get available professors
+
+  /api/v1/teaching-assignments/cost-summary:
+    get:
+      summary: Get teaching cost summary
+      responses:
+        "200":
+          description: Teaching cost summary
+
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        email:
+          type: string
+    AdminLogin:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+    AcademicSession:
+      type: object
+      properties:
+        name:
+          type: string
+        active:
+          type: boolean
+    Major:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+    Classroom:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        building:
+          type: string
+        capacity:
+          type: integer
+    Module:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+    Element:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+    ModuleElement:
+      type: object
+      properties:
+        module_id:
+          type: integer
+        element_id:
+          type: integer
+    ProfessorType:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+    Professor:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+    Availability:
+      type: object
+      properties:
+        professor_id:
+          type: integer
+        day_of_week:
+          type: string
+        start_time:
+          type: string
+        end_time:
+          type: string
+    Student:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        major_id:
+          type: integer
+    TeachingAssignment:
+      type: object
+      properties:
+        professor_id:
+          type: integer
+        module_element_id:
+          type: integer
