@@ -28,8 +28,9 @@ class DevelopmentConfig(Config):
 
 class TestingConfig(Config):
     TESTING = True
-    SQLALCHEMY_DATABASE_URI = os.environ.get('TEST_DATABASE_URL') or \
-        'mysql+mysqlconnector://root:password@localhost/scheduler_test'
+    SECRET_KEY = 'test-secret'
+    SQLALCHEMY_DATABASE_URI = os.environ.get('TEST_DATABASE_URL') or 'sqlite:///:memory:'
+    MAIL_SUPPRESS_SEND = True
 
 
 class ProductionConfig(Config):
