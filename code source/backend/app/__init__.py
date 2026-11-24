@@ -40,4 +40,6 @@ def create_app(config_name='default'):
     from .routes.api import api as api_blueprint
     app.register_blueprint(api_blueprint, url_prefix='/api/v1')
 
+    from .utils.validators import register_error_handlers; register_error_handlers(app)
+
     return app

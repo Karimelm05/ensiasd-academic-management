@@ -1,6 +1,7 @@
 from flask import jsonify, request
 from app.utils.request_helpers import parse_request_json
 from app.models import Classroom, Admin, db
+from app.utils.validators import ValidationError, validate_positive_int
 
 
 def create_classroom():
@@ -14,8 +15,12 @@ def create_classroom():
             return jsonify({'error': 'Invalid JSON payload'}), 400
 
         # Validate required fields
-        if 'name' not in data:
-            return jsonify({'error': 'name is required'}), 400
+        if 'name' not in data or not str(data['name']).strip():
+            return jsonify({'error': 'name is required and cannot be empty'}), 400
+        data['name'] = str(data['name']).strip()
+
+        if 'capacity' in data and data['capacity'] is not None:
+            data['capacity'] = validate_positive_int(data['capacity'], 'capacity')
 
         # Resolve admin if missing
         if 'admin_id' not in data:
@@ -56,6 +61,9 @@ def create_classroom():
             }),
             201,
         )
+    except ValidationError as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 400
     except Exception as e:
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
@@ -98,20 +106,25 @@ def update_classroom(classroom_id):
             return jsonify({'error': 'Invalid JSON payload'}), 400
         
         # Check if name is being changed and if it conflicts
-        if 'name' in data and data['name'] != classroom.name:
-            existing_classroom = Classroom.query.filter_by(
-                name=data['name']
-            ).first()
-            if existing_classroom:
-                return (
-                    jsonify({'error': 'Classroom name already exists'}),
-                    400,
-                )
-            classroom.name = data['name']
+        if 'name' in data:
+            name_val = str(data['name']).strip()
+            if not name_val:
+                return jsonify({'error': 'name cannot be empty'}), 400
+            data['name'] = name_val
+            if data['name'] != classroom.name:
+                existing_classroom = Classroom.query.filter_by(
+                    name=data['name']
+                ).first()
+                if existing_classroom:
+                    return (
+                        jsonify({'error': 'Classroom name already exists'}),
+                        400,
+                    )
+                classroom.name = data['name']
         
         # Update other fields if provided
-        if 'capacity' in data:
-            classroom.capacity = data['capacity']
+        if 'capacity' in data and data['capacity'] is not None:
+            classroom.capacity = validate_positive_int(data['capacity'], 'capacity')
         if 'building' in data:
             classroom.building = data['building']
         if 'equipment' in data:
@@ -126,6 +139,9 @@ def update_classroom(classroom_id):
             }),
             200,
         )
+    except ValidationError as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 400
     except Exception as e:
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
