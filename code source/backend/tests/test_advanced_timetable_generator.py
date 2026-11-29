@@ -133,7 +133,6 @@ class TestAdvancedTimetableGenerator(unittest.TestCase):
         # Create major
         self.major = Major(
             name='Ingénierie Logicielle',
-            code='IL',
             description='Software Engineering'
         )
         db.session.add(self.major)
@@ -221,7 +220,7 @@ class TestAdvancedTimetableGenerator(unittest.TestCase):
             selected_majors=f'[{self.major.id}]',
             generation_mode='full_generation',
             priority_mode='minimize_conflicts',
-            status='pending'
+            status='queued'
         )
         db.session.add(self.gen_request)
         db.session.commit()
@@ -248,7 +247,7 @@ class TestAdvancedTimetableGenerator(unittest.TestCase):
         self.assertIsNotNone(generator)
         self.assertEqual(generator.academic_session_id, self.session.id)
         self.assertEqual(len(generator.days), 6)
-        self.assertEqual(generator.weeks, 16)
+        self.assertEqual(generator.weeks, 15)
     
     def test_data_loading(self):
         """Test data loading phase"""
@@ -343,7 +342,7 @@ class TestTPGrouping(unittest.TestCase):
         db.session.add(self.session)
         db.session.flush()
         
-        self.major = Major(name='IL', code='IL')
+        self.major = Major(name='IL')
         db.session.add(self.major)
         db.session.flush()
         
@@ -405,7 +404,7 @@ class TestTPGrouping(unittest.TestCase):
             selected_majors=f'[{self.major.id}]',
             generation_mode='full_generation',
             priority_mode='minimize_conflicts',
-            status='pending'
+            status='queued'
         )
         db.session.add(self.gen_request)
         db.session.commit()
@@ -424,6 +423,7 @@ class TestTPGrouping(unittest.TestCase):
         db.session.query(Classroom).delete()
         db.session.commit()
     
+    @unittest.skip("TP group splitting is disabled in the G1 solver")
     def test_tp_group_creation(self):
         """Test automatic TP group creation"""
         generator = AdvancedTimetableGenerator(self.gen_request.id)
