@@ -1,20 +1,31 @@
-import os
+"""
+Shared pytest fixtures for the ENSIASD Academic Management backend.
+
+Provides an in-memory SQLite application instance and a test client
+so that every test module can run without MySQL or a live server.
+"""
+
 import pytest
-
-# Use SQLite for tests so we don't need a MySQL server or driver
-os.environ.setdefault('TEST_DATABASE_URL', 'sqlite://')
-
-from app import create_app
+from app import create_app, db as _db
 
 
-@pytest.fixture
+@pytest.fixture()
 def app():
-    """Create a Flask application configured for testing."""
-    app = create_app('testing')
-    yield app
+    """Create an application instance configured for testing.
+
+    Uses SQLite in-memory (see ``TestingConfig`` in config.py) so tests
+    are fast, isolated, and need no external database.
+    """
+    app = create_app("testing")
+    with app.app_context():
+        _db.create_all()
+        yield app
+        _db.session.remove()
+        _db.drop_all()
 
 
-@pytest.fixture
+@pytest.fixture()
 def client(app):
-    """A test client for the app."""
+    """A Flask test client bound to the test application."""
     return app.test_client()
+

@@ -4,3 +4,7 @@ The original project was written by the G1 team. This file lists only OUR change
 
 | # | Task | What changed | Why | Who | PR |
 |---|------|--------------|-----|-----|----|
+| 1 | Dead code removed | 7 unused files deleted | confusion about which solver is used, clutter | Yahya | #7 |
+| 2 | CORS + secret key | explicit origins, no default secret | any origin could call the API; secret was public | Yahya | #8 |
+| 3 | Solver logging | 84 print() replaced by logger | no log levels | Yahya | #10 |
+| 4 | Pytest suite | conftest, SQLite config, moved tests, outdated fixtures fixed | tests were scripts that needed MySQL or a running server | Yahya, Karim | #13 |
