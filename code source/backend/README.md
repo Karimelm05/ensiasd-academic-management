@@ -169,8 +169,8 @@ Tests run against an isolated **in-memory SQLite database** without requiring a 
 Install test dependencies and run `pytest`:
 
 ```bash
-# Install development and test packages
-pip install pytest
+# Install development and test packages (pytest, fixtures)
+pip install -r requirements-dev.txt
 
 # Run test suite
 pytest -q
@@ -178,6 +178,9 @@ pytest -q
 # Run with verbose output
 pytest -v
 ```
+
+> If `requirements-dev.txt` is not present in an older checkout, `pip install pytest`
+> is enough: the tests only need pytest and the project requirements.
 
 To run a specific test suite:
 ```bash

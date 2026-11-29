@@ -43,16 +43,21 @@ pnpm install
 
 ---
 
-### 3. Environment Configuration
+### 3. API URL Configuration
 
-Create a `.env.local` file from the example:
+The API client currently uses the backend URL hardcoded in `lib/api.ts`:
+
+```ts
+const API_BASE_URL = "http://localhost:5000/api/v1"
+```
+
+If the backend runs elsewhere, change that constant. Once the `NEXT_PUBLIC_API_URL`
+change is merged, create a `.env.local` file instead:
 
 ```bash
 cp .env.example .env.local
 ```
 *(On Windows: `copy .env.example .env.local`)*
-
-Set the backend API URL:
 
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:5000/api/v1
@@ -60,7 +65,7 @@ NEXT_PUBLIC_API_URL=http://localhost:5000/api/v1
 
 | Variable | Description | Default |
 |---|---|---|
-| `NEXT_PUBLIC_API_URL` | Base URL pointing to the Flask backend API | `http://localhost:5000/api/v1` |
+| `NEXT_PUBLIC_API_URL` | Base URL pointing to the Flask backend API (only after the env-var change is merged) | `http://localhost:5000/api/v1` |
 
 ---
 
@@ -117,7 +122,7 @@ frontend/
 ## 🛠️ Troubleshooting
 
 - **API Requests Fail (`ECONNREFUSED` or 404):**
-  Ensure the Flask backend is running on `http://localhost:5000` and `NEXT_PUBLIC_API_URL` is set to `http://localhost:5000/api/v1` in `.env.local`.
+  Ensure the Flask backend is running on `http://localhost:5000` and that `API_BASE_URL` in `lib/api.ts` (or `NEXT_PUBLIC_API_URL` in `.env.local`, once supported) points to `http://localhost:5000/api/v1`.
 - **Port 3000 in Use:**
   Run the dev server on another port:
   ```bash
