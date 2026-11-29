@@ -4,4 +4,4 @@ The original project was written by the G1 team. This file lists only OUR change
 
 | # | Task | What changed | Why | Who | PR |
 |---|------|--------------|-----|-----|----|
-| 1 | Conflict resolution fixed | one `resolve_conflict`, valid enum statuses, failed generation recorded | strategies never ran, resolved conflicts never disappeared | Mostafa (audit) | #PR |
+| 1 | Conflict resolution fixed | one `resolve_conflict`, valid enum statuses, failed generation recorded | strategies never ran, resolved conflicts never disappeared | Mostafa (audit) | #11 |
