@@ -473,6 +473,10 @@ def bulk_create_students():
                     student_data['first_name'] = parts[0]
                     student_data['last_name'] = ' '.join(parts[1:]) if len(parts) > 1 else ''
                 
+                # Same rules as single creation; the per-row except reports the error
+                student_data['email'] = validate_email(student_data['email'])
+                major_id = validate_positive_int(student_data['major_id'], 'major_id')
+
                 # Check if email already exists
                 existing_user = User.query.filter_by(
                     email=student_data['email']
@@ -482,16 +486,6 @@ def bulk_create_students():
                         'row': idx,
                         'email': student_data['email'],
                         'error': 'Email already exists'
-                    })
-                    continue
-                
-                # Convert major_id to int
-                try:
-                    major_id = int(student_data['major_id'])
-                except ValueError:
-                    errors.append({
-                        'row': idx,
-                        'error': 'Invalid major_id'
                     })
                     continue
                 
