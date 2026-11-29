@@ -10,6 +10,7 @@ import { useState, useEffect } from "react"
 import { useSidebar } from "@/components/ui/sidebar"
 import { cn } from "@/lib/utils"
 import { adminLogout } from "@/lib/api"
+import { clearSession } from "@/lib/session"
 import { useRouter } from "next/navigation"
 
 interface DashboardHeaderProps {
@@ -131,11 +132,7 @@ export function DashboardHeader({
                     await adminLogout().catch(() => { })
                   }
                 } finally {
-                  if (typeof window !== "undefined") {
-                    if (user!.role === "admin") localStorage.removeItem("admin")
-                    if (user!.role === "professor") localStorage.removeItem("professor")
-                    if (user!.role === "student") localStorage.removeItem("student")
-                  }
+                  clearSession() // never throws
                   router.push("/")
                 }
               }} className="text-red-600">Log out</DropdownMenuItem>

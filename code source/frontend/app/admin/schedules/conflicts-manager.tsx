@@ -327,7 +327,7 @@ export function ConflictsManager({ generationId, onBack, onConflictsResolved }: 
                             AI-Powered Resolution Suggestions
                           </p>
                           <div className="space-y-2">
-                            {conflict.suggested_resolutions.slice(0, 3).map((suggestion, idx) => (
+                            {conflict.suggested_resolutions.map((suggestion, idx) => (
                               <Button
                                 key={idx}
                                 variant="outline"

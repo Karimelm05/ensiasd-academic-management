@@ -27,9 +27,16 @@ from app.routes.admin import (
 from app.routes.professor_dashboard_routes import professor_dashboard_bp
 from app.routes.auth_routes import auth_bp
 from app.routes.admin.analytics_routes import analytics_bp
+from app.utils.auth import check_request
 
 # Create main API blueprint
 api = Blueprint('api', __name__)
+
+
+@api.before_request
+def require_authentication():
+    """Run the token and role checks before every API request."""
+    return check_request()
 
 # Register all sub-blueprints
 api.register_blueprint(auth_bp)

@@ -1,4 +1,5 @@
 // Hardcoded for debugging to ensure we hit the right backend
+import { authHeaders, handleUnauthorized } from "./session"
 const API_BASE_URL = "http://localhost:5000/api/v1"
 
 // ApiError class for better error handling
@@ -103,9 +104,11 @@ async function apiGet<T>(path: string): Promise<T> {
   console.log(`Fetching: ${url}`) // Debug log
   const res = await fetch(url, {
     credentials: "include",
+    headers: authHeaders(),
   })
 
   if (!res.ok) {
+    if (res.status === 401 && !path.includes("/login")) handleUnauthorized()
     const data = await res.json().catch(() => ({}))
     throw new ApiError(
       data.error || data.message || `API GET ${url} failed: ${res.status} ${res.statusText}`,
@@ -123,11 +126,13 @@ async function apiPost<T>(path: string, body: any): Promise<T> {
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
+      ...authHeaders(),
     },
     body: JSON.stringify(body),
   })
 
   if (!res.ok) {
+    if (res.status === 401 && !path.includes("/login")) handleUnauthorized()
     const data = await res.json().catch(() => ({}))
     throw new ApiError(
       data.error || data.message || `API POST ${path} failed: ${res.status} ${res.statusText}`,
@@ -147,6 +152,7 @@ export interface AdminLoginRequest {
 
 export interface AdminLoginResponse {
   message: string
+  token: string
   admin: {
     id: number
     user_id: number
@@ -173,6 +179,7 @@ export interface AuthLoginRequest {
 }
 
 export interface AuthLoginResponse {
+  token: string
   message: string
   role: "admin" | "professor" | "student"
   admin?: AdminLoginResponse["admin"]
@@ -561,11 +568,13 @@ async function apiPut<T>(path: string, body: any): Promise<T> {
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
+      ...authHeaders(),
     },
     body: JSON.stringify(body),
   })
 
   if (!res.ok) {
+    if (res.status === 401 && !path.includes("/login")) handleUnauthorized()
     const data = await res.json().catch(() => ({}))
     throw new ApiError(
       data.error || data.message || `API PUT ${path} failed: ${res.status} ${res.statusText}`,
@@ -581,9 +590,11 @@ async function apiDelete<T>(path: string): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     method: "DELETE",
     credentials: "include",
+    headers: authHeaders(),
   })
 
   if (!res.ok) {
+    if (res.status === 401 && !path.includes("/login")) handleUnauthorized()
     const data = await res.json().catch(() => ({}))
     throw new ApiError(
       data.error || data.message || `API DELETE ${path} failed: ${res.status} ${res.statusText}`,
