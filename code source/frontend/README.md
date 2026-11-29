@@ -1,89 +1,129 @@
 # ENSIASD Frontend
 
-This repository contains the Next.js frontend for the ENSIASD project — a TypeScript + Tailwind CSS app using the App Router and shadcn/ui components.
+Next.js 16 + React 19 + TypeScript web application for the ENSIASD Academic Management System, built with Tailwind CSS and Radix UI components.
 
-## Prerequisites
+---
 
-- Node.js 18+ (LTS recommended)
-- npm or pnpm (pnpm recommended for deterministic installs)
-- Git (for cloning and version control)
+## 🚀 Getting Started (Linux First)
 
-## Install
+### 1. Prerequisites
 
-From the project root (where this README lives) run:
+- **Node.js**: version 18.17+ or 20+ (LTS recommended)
+- **Package Manager**: `pnpm` (recommended for fast, deterministic installs) or `npm`
+
+#### Linux (Arch Linux)
+```bash
+sudo pacman -S nodejs pnpm
+```
+
+#### Linux (Ubuntu / Debian)
+```bash
+sudo apt update
+sudo apt install nodejs npm
+sudo npm install -g pnpm
+```
+
+> **Windows Note:** Download and install Node.js (LTS) from [nodejs.org](https://nodejs.org/), then install `pnpm`:
+> ```powershell
+> npm install -g pnpm
+> ```
+
+---
+
+### 2. Installation
+
+Navigate to the `frontend` folder and install dependencies:
 
 ```bash
-# using npm
-npm install
-
-# or using pnpm
+cd "code source/frontend"
 pnpm install
 ```
 
-If you have an `.env.example` file, copy it to `.env.local` and fill any required values:
+*(If using npm: `npm install`)*
+
+---
+
+### 3. Environment Configuration
+
+Create a `.env.local` file from the example:
 
 ```bash
 cp .env.example .env.local
-# then edit .env.local
+```
+*(On Windows: `copy .env.example .env.local`)*
+
+Set the backend API URL:
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:5000/api/v1
 ```
 
-## Development
+| Variable | Description | Default |
+|---|---|---|
+| `NEXT_PUBLIC_API_URL` | Base URL pointing to the Flask backend API | `http://localhost:5000/api/v1` |
 
-Start the dev server:
+---
+
+### 4. Running the Development Server
+
+Start the Next.js development server:
 
 ```bash
-npm run dev
-# or
 pnpm dev
 ```
+*(Or `npm run dev`)*
 
-Open http://localhost:3000 to view the app. The project uses Next.js App Router and Tailwind; changes should hot-reload.
+Open **`http://localhost:3000`** in your browser. The application supports fast hot-reloading for code edits.
 
-## Build & Production
+---
 
-Build the project for production:
+## 📦 Building for Production
+
+To create an optimized production build:
 
 ```bash
-npm run build
-# to start a production server (if configured)
-npm run start
+pnpm build
+pnpm start
 ```
 
-Note: If you encounter a Turbopack/Turbopack-root error during build complaining that Next.js cannot be found from the `app` directory, ensure:
+---
 
-- `next` is declared in `package.json` dependencies and `node_modules` is installed in the repository root where `package.json` lives.
-- Or set `turbopack.root` in `next.config.mjs` to the correct workspace root.
+## 🏗️ Architecture & Navigation
 
-## Scripts
+The frontend is structured around Next.js App Router:
 
-Check `package.json` for available scripts (lint/format/test). Common commands you may find useful:
+```
+frontend/
+├── app/                  # App Router pages and layouts
+│   ├── admin/            # Admin dashboard, conflict manager, timetables
+│   ├── professor/        # Professor schedules and workload overview
+│   ├── student/          # Student weekly timetable view
+│   ├── login/            # Authentication login page
+│   ├── globals.css       # Global styles & Tailwind directives
+│   └── layout.tsx        # Root layout
+├── components/           # Reusable UI components
+│   ├── ui/               # Core atomic UI elements (buttons, dialogs, inputs)
+│   ├── schedule/         # Timetable grid & slot viewers
+│   └── conflicts/        # Conflict resolution widgets
+├── lib/                  # Shared libraries & utilities
+│   ├── api.ts            # API client and request handlers
+│   └── utils.ts          # Styling & formatting helpers
+├── public/               # Static assets & icons
+└── package.json          # Dependencies & scripts
+```
 
-- `dev` — run dev server
-- `build` — production build
-- `start` — start production server
-- `lint` — run linters
-- `format` — run code formatter
+---
 
-## Tailwind / Styling
+## 🛠️ Troubleshooting
 
-The project uses Tailwind CSS. If you modify `tailwind.config.js`, restart the dev server to pick up changes.
-
-## Troubleshooting
-
-- Dev server fails to start: ensure Node.js version is compatible and dependencies installed.
-- Black/blank page or type errors: run `npm run dev` in the terminal and check the console for TypeScript/React errors, then fix the reported file.
-- Production build error related to Turbopack: see the note in the Build section.
-
-## Contributing
-
-- Create a feature branch, run the app locally, and open a PR with changes.
-- Run linters/formatters before committing.
-
-## Where to Look
-
-- App entry and routes: `app/`
-- Components: `components/`
-- Global styles: `app/globals.css`
-- Mock/sample data: `lib/`
-
-If you want, I can also run the dev server now to verify the fixes and confirm the modules page renders correctly.
+- **API Requests Fail (`ECONNREFUSED` or 404):**
+  Ensure the Flask backend is running on `http://localhost:5000` and `NEXT_PUBLIC_API_URL` is set to `http://localhost:5000/api/v1` in `.env.local`.
+- **Port 3000 in Use:**
+  Run the dev server on another port:
+  ```bash
+  pnpm dev -p 3001
+  ```
+- **Type Checking & Linting:**
+  ```bash
+  pnpm lint
+  ```
