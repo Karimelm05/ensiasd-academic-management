@@ -14,8 +14,9 @@ class ValidationError(ValueError):
     pass
 
 
+# The local part allows accents and apostrophes: create_student builds emails from names.
 EMAIL_REGEX = re.compile(
-    r"^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$"
+    r"^[\w.+'-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$"
 )
 
 
