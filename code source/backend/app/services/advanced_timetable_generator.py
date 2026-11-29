@@ -1177,7 +1177,9 @@ class AdvancedTimetableGenerator:
             end_time = datetime.now()
             duration = (end_time - start_time).total_seconds()
             
+            db.session.rollback()  # drop half-built schedules before recording the failure
             self.generation_request.status = 'failed'
+            self.generation_request.completed_at = end_time
             self.generation_request.error_message = str(e)
             self.generation_request.generation_time_seconds = duration
             db.session.commit()
