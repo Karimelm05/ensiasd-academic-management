@@ -21,6 +21,9 @@ from datetime import datetime, date, timedelta
 import uuid
 import json
 import threading
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 def get_all_generation_requests():
@@ -205,11 +208,20 @@ def run_generation(request_id, app):
         try:
             generator = AdvancedTimetableGenerator(request_id)
             result = generator.generate()
-            print(f"Generation completed: {result}")
+            logger.info("Generation completed: %s", result)
         except Exception as e:
-            print(f"Generation failed: {str(e)}")
-            import traceback
-            traceback.print_exc()
+            logger.error("Generation failed: %s", str(e), exc_info=True)
+            db.session.rollback()
+            try:
+                gen_req = db.session.query(TimetableGenerationRequest).get(request_id)
+                if gen_req:
+                    gen_req.status = 'failed'
+                    gen_req.error_message = str(e)
+                    gen_req.completed_at = datetime.now()
+                    db.session.commit()
+            except Exception as commit_err:
+                db.session.rollback()
+                logger.error("Failed to record generation failure in database: %s", str(commit_err))
 
 
 def get_generated_schedules(generation_id):
@@ -292,10 +304,10 @@ def get_generation_conflicts(generation_id):
         
         schedule_ids = [s.id for s in schedules]
         
-        # Get conflicts where resolution_status is not 'resolved'
+        # Get conflicts where resolution_status is 'pending'
         conflicts = db.session.query(ScheduleConflict).filter(
             ScheduleConflict.schedule_id.in_(schedule_ids),
-            ScheduleConflict.resolution_status != 'resolved'
+            ScheduleConflict.resolution_status == 'pending'
         ).all()
         
         result = []
@@ -418,48 +430,71 @@ def get_conflict_resolution_suggestions(conflict, schedule1, schedule2):
 
 
 def resolve_conflict(conflict_id):
-    """Resolve a specific conflict using selected strategy"""
+    """Resolve a specific conflict using selected strategy or manual input"""
     try:
-        data = request.get_json()
-        strategy = data.get('strategy')
-        params = data.get('params', {})
+        raw_body = request.get_data(cache=True)
+        data = request.get_json(silent=True)
+        if not raw_body.strip() or data is None:
+            return jsonify({'error': 'Request body is required'}), 400
         
         conflict = db.session.query(ScheduleConflict).get(conflict_id)
         if not conflict:
             return jsonify({'error': 'Conflict not found'}), 404
         
-        schedule = conflict.schedule
-        if not schedule:
-            return jsonify({'error': 'Schedule not found'}), 404
+        strategy = data.get('strategy')
+        params = data.get('params', {})
         
-        if strategy == 'change_room':
-            new_room_id = params.get('new_room_id')
-            schedule.room_id = new_room_id
-            conflict.resolution_status = 'resolved'
-            conflict.resolution_notes = f"Room changed to ID {new_room_id}"
+        if strategy:
+            schedule = conflict.schedule
+            if not schedule:
+                return jsonify({'error': 'Schedule not found'}), 404
+            
+            if strategy == 'change_room':
+                new_room_id = params.get('new_room_id')
+                if not new_room_id:
+                    return jsonify({'error': 'new_room_id is required for change_room strategy'}), 400
+                schedule.room_id = new_room_id
+                conflict.resolution_status = 'auto_resolved'
+                conflict.resolution_notes = f"Room changed to ID {new_room_id}"
+                
+            elif strategy == 'shift_time':
+                shift_hours = params.get('shift_hours', 2)
+                schedule.start_time = (datetime.combine(date.today(), schedule.start_time) + 
+                                      timedelta(hours=shift_hours)).time()
+                schedule.end_time = (datetime.combine(date.today(), schedule.end_time) + 
+                                    timedelta(hours=shift_hours)).time()
+                schedule.time = f"{schedule.start_time.strftime('%H:%M')} - {schedule.end_time.strftime('%H:%M')}"
+                conflict.resolution_status = 'auto_resolved'
+                conflict.resolution_notes = f"Time shifted by {shift_hours} hours"
+                
+            elif strategy == 'change_day':
+                schedule.date = schedule.date + timedelta(days=1)
+                conflict.resolution_status = 'auto_resolved'
+                conflict.resolution_notes = "Moved to next day"
+                
+            elif strategy == 'delete_schedule':
+                db.session.query(ScheduleConflict).filter_by(
+                    conflicting_schedule_id=schedule.id
+                ).update({'conflicting_schedule_id': None})
+                db.session.delete(schedule)
+                conflict.resolution_status = 'auto_resolved'
+                conflict.resolution_notes = "Schedule deleted"
+            else:
+                return jsonify({'error': f"Unknown strategy: '{strategy}'"}), 400
+            
             conflict.resolved_at = datetime.now()
             
-        elif strategy == 'shift_time':
-            shift_hours = params.get('shift_hours', 2)
-            schedule.start_time = (datetime.combine(date.today(), schedule.start_time) + 
-                                  timedelta(hours=shift_hours)).time()
-            schedule.end_time = (datetime.combine(date.today(), schedule.end_time) + 
-                                timedelta(hours=shift_hours)).time()
-            schedule.time = f"{schedule.start_time.strftime('%H:%M')} - {schedule.end_time.strftime('%H:%M')}"
-            conflict.resolution_status = 'resolved'
-            conflict.resolution_notes = f"Time shifted by {shift_hours} hours"
-            conflict.resolved_at = datetime.now()
+        else:
+            # Manual resolution fallback
+            resolution_status = data.get('resolution_status', 'manually_resolved')
+            if resolution_status not in ['manually_resolved', 'ignored']:
+                return jsonify({
+                    'error': f"Invalid resolution_status '{resolution_status}'. Allowed values are 'manually_resolved' or 'ignored'."
+                }), 400
             
-        elif strategy == 'change_day':
-            schedule.date = schedule.date + timedelta(days=1)
-            conflict.resolution_status = 'resolved'
-            conflict.resolution_notes = "Moved to next day"
-            conflict.resolved_at = datetime.now()
-            
-        elif strategy == 'delete_schedule':
-            db.session.delete(schedule)
-            conflict.resolution_status = 'resolved'
-            conflict.resolution_notes = "Schedule deleted"
+            conflict.resolution_status = resolution_status
+            conflict.resolution_notes = data.get('resolution_notes')
+            conflict.resolved_by_admin_id = data.get('resolved_by_admin_id')
             conflict.resolved_at = datetime.now()
         
         db.session.commit()
@@ -486,7 +521,7 @@ def auto_resolve_all_conflicts(generation_id):
         
         conflicts = db.session.query(ScheduleConflict).filter(
             ScheduleConflict.schedule_id.in_(schedule_ids),
-            ScheduleConflict.resolution_status != 'resolved'
+            ScheduleConflict.resolution_status == 'pending'
         ).all()
         
         resolved_count = 0
@@ -504,7 +539,7 @@ def auto_resolve_all_conflicts(generation_id):
                     
                     if available_rooms:
                         schedule.room_id = available_rooms.id
-                        conflict.resolution_status = 'resolved'
+                        conflict.resolution_status = 'auto_resolved'
                         conflict.resolution_notes = f"Auto-assigned to {available_rooms.name}"
                         conflict.resolved_at = datetime.now()
                         resolved_count += 1
@@ -518,13 +553,13 @@ def auto_resolve_all_conflicts(generation_id):
                     schedule.end_time = (datetime.combine(date.today(), schedule.end_time) + 
                                         timedelta(hours=2)).time()
                     schedule.time = f"{schedule.start_time.strftime('%H:%M')} - {schedule.end_time.strftime('%H:%M')}"
-                    conflict.resolution_status = 'resolved'
+                    conflict.resolution_status = 'auto_resolved'
                     conflict.resolution_notes = "Auto-shifted 2 hours later"
                     conflict.resolved_at = datetime.now()
                     resolved_count += 1
                     
             except Exception as e:
-                print(f"Failed to resolve conflict {conflict.id}: {str(e)}")
+                logger.warning("Failed to resolve conflict %s: %s", conflict.id, str(e))
                 failed_count += 1
                 continue
         
@@ -648,30 +683,6 @@ def delete_schedule(schedule_id):
         db.session.commit()
         
         return jsonify({'message': 'Schedule deleted successfully'}), 200
-        
-    except Exception as e:
-        db.session.rollback()
-        return jsonify({'error': str(e)}), 500
-
-
-def resolve_conflict(conflict_id):
-    """Manually resolve a conflict"""
-    try:
-        conflict = db.session.query(ScheduleConflict).get(conflict_id)
-        
-        if not conflict:
-            return jsonify({'error': 'Conflict not found'}), 404
-        
-        data = request.get_json()
-        
-        conflict.resolution_status = data.get('resolution_status', 'manually_resolved')
-        conflict.resolution_notes = data.get('resolution_notes')
-        conflict.resolved_by_admin_id = data.get('resolved_by_admin_id')
-        conflict.resolved_at = datetime.now()
-        
-        db.session.commit()
-        
-        return jsonify({'message': 'Conflict resolved successfully'}), 200
         
     except Exception as e:
         db.session.rollback()
