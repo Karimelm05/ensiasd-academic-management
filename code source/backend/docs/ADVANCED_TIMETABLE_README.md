@@ -445,7 +445,7 @@ Internal use only - Part of School Management System
 
 **Version**: 2.0  
 **Last Updated**: December 2025  
-**Status**: Production Ready 🚀  
+**Status**: Experimental — the original "production ready" claim was not verified (see `docs/OUR_IMPROVEMENTS.md`).  
 **Maintained By**: Backend Development Team
 
 ---
