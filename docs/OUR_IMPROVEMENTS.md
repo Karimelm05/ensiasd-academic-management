@@ -4,4 +4,4 @@ The original project was written by the G1 team. This file lists only OUR change
 
 | # | Task | What changed | Why | Who | PR |
 |---|------|--------------|-----|-----|----|
-| 1 | READMEs | Linux-first setup, env vars, tests, login | README was Windows-only and out of date | Mostafa | #PR |
+| 1 | READMEs | Linux-first setup, env vars, tests, login | README was Windows-only and out of date | Mostafa | #3 |
