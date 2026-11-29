@@ -11,6 +11,7 @@ from datetime import datetime, date, time
 from types import SimpleNamespace
 
 import pytest
+from sqlalchemy import text
 
 from app import db
 from app.models import (
@@ -20,6 +21,7 @@ from app.models import (
     AcademicSession,
 )
 from app.controllers.admin import timetable_generation_controller
+from app.services.advanced_timetable_generator import AdvancedTimetableGenerator
 from app.utils.auth import create_token
 
 
@@ -197,3 +199,79 @@ def test_resolve_conflict_manual_button(client, app):
     with app.app_context():
         updated = db.session.query(ScheduleConflict).get(conflict_id)
         assert updated.resolution_status == "manually_resolved"
+
+
+@pytest.fixture()
+def foreign_keys(app):
+    """Enforce foreign keys like MySQL/MariaDB does (SQLite ignores them by default)."""
+    db.session.execute(text("PRAGMA foreign_keys=ON"))
+    db.session.commit()
+
+
+def _create_reciprocal_conflicts():
+    """Two schedules, each with a professor double booking pointing at the other."""
+    first, second = (
+        Schedule(generation_id="gen-pair", session_type="cours", date=date(2026, 11, 20),
+                 start_time=time(8, 30), end_time=time(10, 15))
+        for _ in range(2)
+    )
+    db.session.add_all([first, second])
+    db.session.flush()
+    conflicts = [
+        ScheduleConflict(schedule_id=a.id, conflicting_schedule_id=b.id,
+                         conflict_type="professor_double_booking")
+        for a, b in ((first, second), (second, first))
+    ]
+    db.session.add_all(conflicts)
+    db.session.commit()
+    return first.id, [c.id for c in conflicts]
+
+
+@pytest.mark.parametrize("route", ["strategy", "schedule"])
+def test_deleting_a_schedule_closes_partner_conflicts(client, foreign_keys, route):
+    """Both delete paths succeed under foreign keys and leave a usable conflict list."""
+    schedule_id, (own_id, partner_id) = _create_reciprocal_conflicts()
+
+    if route == "strategy":
+        response = client.post(f"/api/v1/timetable-generation/conflicts/{own_id}/resolve",
+                               json={"strategy": "delete_schedule"})
+    else:
+        response = client.delete(f"/api/v1/timetable-generation/schedules/{schedule_id}")
+    assert response.status_code == 200, response.get_json()
+
+    listing = client.get("/api/v1/timetable-generation/gen-pair/conflicts")
+    assert listing.status_code == 200, listing.get_json()
+    assert listing.get_json()["conflicts"] == []
+    db.session.expire_all()
+    partner = db.session.get(ScheduleConflict, partner_id)
+    assert partner.resolution_status == "auto_resolved"
+    assert partner.conflicting_schedule_id is None
+
+
+def test_generator_failure_is_recorded_without_partial_rows(app, monkeypatch):
+    """A real generator failure sets completed_at and discards uncommitted schedules."""
+    session_obj = AcademicSession(name="2026-2027", academic_year="2026-2027",
+                                  start_date=date(2026, 9, 1), end_date=date(2027, 6, 30))
+    db.session.add(session_obj)
+    db.session.flush()
+    gen_req = TimetableGenerationRequest(
+        generation_id="gen-load-fail", academic_session_id=session_obj.id,
+        generation_mode="full_generation", algorithm_choice="or_tools",
+        priority_mode="minimize_conflicts", status="queued")
+    db.session.add(gen_req)
+    db.session.commit()
+    req_id = gen_req.id
+
+    def failing_load(self):
+        db.session.add(Schedule(generation_id="gen-load-fail", session_type="cours"))
+        db.session.flush()
+        raise RuntimeError("no data")
+
+    monkeypatch.setattr(AdvancedTimetableGenerator, "load_data", failing_load)
+    timetable_generation_controller.run_generation(req_id, app)
+
+    db.session.expire_all()
+    updated = db.session.get(TimetableGenerationRequest, req_id)
+    assert updated.status == "failed"
+    assert updated.completed_at is not None
+    assert Schedule.query.filter_by(generation_id="gen-load-fail").count() == 0

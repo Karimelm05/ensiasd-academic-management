@@ -473,9 +473,7 @@ def resolve_conflict(conflict_id):
                 conflict.resolution_notes = "Moved to next day"
                 
             elif strategy == 'delete_schedule':
-                db.session.query(ScheduleConflict).filter_by(
-                    conflicting_schedule_id=schedule.id
-                ).update({'conflicting_schedule_id': None})
+                _release_partner_conflicts(schedule.id)
                 db.session.delete(schedule)
                 conflict.resolution_status = 'auto_resolved'
                 conflict.resolution_notes = "Schedule deleted"
@@ -671,6 +669,17 @@ def update_schedule(schedule_id):
         return jsonify({'error': str(e)}), 500
 
 
+def _release_partner_conflicts(schedule_id: int) -> None:
+    """Close and unlink conflicts pointing at a schedule that is about to be deleted."""
+    partners = db.session.query(ScheduleConflict).filter_by(conflicting_schedule_id=schedule_id)
+    partners.filter_by(resolution_status='pending').update({
+        'resolution_status': 'auto_resolved',
+        'resolution_notes': 'Conflicting schedule deleted',
+        'resolved_at': datetime.now(),
+    })
+    partners.update({'conflicting_schedule_id': None})
+
+
 def delete_schedule(schedule_id):
     """Delete a schedule"""
     try:
@@ -679,6 +688,7 @@ def delete_schedule(schedule_id):
         if not schedule:
             return jsonify({'error': 'Schedule not found'}), 404
         
+        _release_partner_conflicts(schedule.id)
         db.session.delete(schedule)
         db.session.commit()
         
