@@ -10,6 +10,15 @@ db = SQLAlchemy()
 migrate = Migrate()
 
 
+# Keys printed in this repository: anyone could sign an admin token with them.
+PUBLIC_SECRET_KEYS = {
+    'your-secret-key',
+    'your-secret-key-here',
+    'a-hard-to-guess-string',
+    'a-super-secret-key-that-is-long-and-random',
+}
+
+
 def create_app(config_name='default'):
     """
     Application factory function.
@@ -18,9 +27,12 @@ def create_app(config_name='default'):
     app.config.from_object(config[config_name])
 
     # Require SECRET_KEY for non-testing environments
-    if not app.config.get('TESTING') and not app.config.get('SECRET_KEY'):
+    secret_key = app.config.get('SECRET_KEY')
+    if not app.config.get('TESTING') and (not secret_key or secret_key in PUBLIC_SECRET_KEYS):
         raise RuntimeError(
-            "SECRET_KEY is not set: copy .env.example to .env"
+            "SECRET_KEY is not set or is a public placeholder: copy .env.example to .env "
+            "and set your own value "
+            "(python -c \"import secrets; print(secrets.token_hex(32))\")"
         )
 
     # Setup logging
