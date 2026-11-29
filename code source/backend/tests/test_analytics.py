@@ -9,11 +9,21 @@ Verifies T09 requirements:
 - Heatmap generation generates an image file
 """
 import os
+import subprocess
+import sys
 import tempfile
+from datetime import date, time
+from pathlib import Path
 from types import SimpleNamespace
 
 import pandas as pd
 import pytest
+from sqlalchemy import create_engine
+
+from app import db
+from app.models import (
+    Classroom, Major, Module, ModuleElement, Professor, ProfessorModuleElement, Schedule, Student, User,
+)
 
 from app.services.analytics_service import (
     get_teaching_hours_per_professor,
@@ -253,3 +263,60 @@ def test_analytics_overview_student_is_403(client):
     response = client.get('/api/v1/analytics/overview',
                           headers={"Authorization": f"Bearer {token}"})
     assert response.status_code == 403
+
+
+@pytest.fixture()
+def seeded_timetable(app):
+    """Two professors sharing a name (one never scheduled), one full room, two sessions that carry no room data."""
+    major = Major(name="IL")
+    module = Module(code="M1", name="Algo", major=major)
+    element = ModuleElement(module=module, cours_hours=10, td_hours=5)
+    orphan = ModuleElement(module=Module(code="M2", name="No major"), cours_hours=2)
+    busy, idle = (
+        Professor(user=User(name="Ali", email=f"ali{n}@tests.local", password="x", type="professor"))
+        for n in (1, 2)
+    )
+    lecture = ProfessorModuleElement(professor=busy, module_element=element, type="cours")
+    no_major = ProfessorModuleElement(professor=busy, module_element=orphan, type="cours")
+    tutorial = ProfessorModuleElement(professor=idle, module_element=element, type="td")
+    room = Classroom(name="A1", capacity=1)
+    student = Student(user=User(name="S", email="s@tests.local", password="x", type="student"), major=major)
+
+    def session(pme, session_room, start):
+        return Schedule(professor_module_element=pme, room=session_room, session_type="cours",
+                        status="scheduled", date=date(2026, 11, 20),
+                        start_time=time(start), end_time=time(start + 1))
+
+    db.session.add_all([lecture, tutorial, no_major, student,
+                        session(lecture, room, 8), session(no_major, room, 10),
+                        session(lecture, None, 15)])
+    db.session.commit()
+
+
+def test_overview_from_database(client, seeded_timetable):
+    """Assigned hours come from assignments; professors are not merged; missing data is not counted."""
+    data = client.get('/api/v1/analytics/overview').get_json()
+
+    hours = sorted((p["scheduled_hours"], p["assigned_hours"])
+                   for p in data["teaching_hours_per_professor"])
+    assert hours == [(0.0, 5.0), (3.0, 12.0)]
+    assert data["room_occupancy"]["rooms"] == ["A1"]
+    assert data["efficiency"]["waste_ratio"] == 0.0
+
+
+def test_heatmap_script_keeps_the_old_figure_when_there_is_no_data(tmp_path):
+    """An empty database makes the script fail without overwriting the picture."""
+    url = f"sqlite:///{tmp_path / 'empty.db'}"
+    engine = create_engine(url)
+    db.metadata.create_all(engine)
+    engine.dispose()
+    figure = tmp_path / "heatmap.png"
+    figure.write_bytes(b"previous figure")
+    env = {**os.environ, "DEV_DATABASE_URL": url, "SECRET_KEY": "x"}
+    env.pop("FLASK_CONFIG", None)
+
+    result = subprocess.run([sys.executable, "scripts/make_heatmap.py", str(figure)],
+                            cwd=Path(__file__).parents[1], env=env, capture_output=True, text=True)
+
+    assert result.returncode != 0, result.stdout
+    assert figure.read_bytes() == b"previous figure"

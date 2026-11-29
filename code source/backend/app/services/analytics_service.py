@@ -42,20 +42,15 @@ def build_schedule_dataframe():
     Filters: statuses 'scheduled', 'published', 'completed' (ignores 'cancelled').
 
     Columns:
-      date, start, end, hours, session_type, professor, room, capacity, module, major_id,
-      weekday, slot, assigned_hours, n_students
+      date, start, end, hours, session_type, professor_id, professor, room, capacity, module,
+      major_id, weekday, slot, n_students
     """
-    student_counts = {}
-    try:
-        counts = (
-            db.session.query(Student.major_id, func.count(Student.id))
-            .filter(Student.major_id.isnot(None))
-            .group_by(Student.major_id)
-            .all()
-        )
-        student_counts = {major_id: count for major_id, count in counts}
-    except Exception:
-        pass
+    student_counts = dict(
+        db.session.query(Student.major_id, func.count(Student.id))
+        .filter(Student.major_id.isnot(None))
+        .group_by(Student.major_id)
+        .all()
+    )
 
     schedules = (
         db.session.query(Schedule)
@@ -113,7 +108,6 @@ def build_schedule_dataframe():
         major_id = module.major_id if module else None
         capacity = int(room.capacity) if room and room.capacity is not None else 0
         n_students = student_counts.get(major_id, 0)
-        assigned_hours = float(prof.total_hours_assigned or 0.0) if prof else 0.0
 
         rows.append({
             'date': date_val,
@@ -121,48 +115,70 @@ def build_schedule_dataframe():
             'end': end_str,
             'hours': hours,
             'session_type': (s.session_type or 'cours').lower(),
+            'professor_id': prof.id if prof else None,
             'professor': user.name if user and user.name else 'Unknown',
-            'room': room.name if room and room.name else 'Unknown',
+            'room': room.name if room else None,
             'capacity': capacity,
             'module': module.name if module and module.name else 'Unknown',
             'major_id': major_id,
             'weekday': weekday_str,
             'slot': slot_str,
-            'assigned_hours': assigned_hours,
             'n_students': n_students
         })
 
     cols = [
-        'date', 'start', 'end', 'hours', 'session_type', 'professor',
-        'room', 'capacity', 'module', 'major_id', 'weekday', 'slot',
-        'assigned_hours', 'n_students'
+        'date', 'start', 'end', 'hours', 'session_type', 'professor_id', 'professor',
+        'room', 'capacity', 'module', 'major_id', 'weekday', 'slot', 'n_students'
     ]
     if not rows:
         return pd.DataFrame(columns=cols)
     return pd.DataFrame(rows)
 
 
-def get_teaching_hours_per_professor(df):
+def get_assigned_hours():
+    """
+    Weighted hours of each professor's teaching assignments (same rule as /professors/workload-summary).
+    The stored total_hours_assigned column is not used: the seed never fills it.
+
+    Returns [(professor_id, name, assigned_hours), ...] for every professor.
+    """
+    result = []
+    for prof in db.session.query(Professor).all():
+        total = 0.0
+        for assignment in prof.assignments:
+            if assignment.type in ('cours', 'td', 'tp') and assignment.module_element:
+                weight = getattr(prof.professor_type, f'{assignment.type}_hours_weight', None) or 1.0
+                total += (getattr(assignment.module_element, f'{assignment.type}_hours') or 0) * weight
+        name = prof.user.name if prof.user and prof.user.name else 'Unknown'
+        result.append((prof.id, name, total))
+    return result
+
+
+def get_teaching_hours_per_professor(df, professors=None):
     """
     Computes scheduled hours and assigned hours per professor.
+
+    professors: [(professor_id, name, assigned_hours)]; each one is listed, with 0 scheduled
+    hours if it has no session. Without it, the list comes from the DataFrame alone.
+
     Returns:
       [{"professor": str, "scheduled_hours": float, "assigned_hours": float}, ...]
     """
-    if df.empty or 'professor' not in df.columns:
-        return []
+    key = 'professor' if professors is None else 'professor_id'
+    scheduled = df.groupby(key)['hours'].sum().to_dict() if not df.empty and key in df.columns else {}
+    if professors is None:
+        assigned = (df.groupby(key)['assigned_hours'].first().to_dict()
+                    if 'assigned_hours' in df.columns else scheduled)
+        professors = [(name, name, assigned[name]) for name in scheduled]
 
-    results = []
-    for prof, group in df.groupby('professor'):
-        sched = round(float(group['hours'].sum()), 2)
-        if 'assigned_hours' in group.columns:
-            assigned = round(float(group['assigned_hours'].iloc[0]), 2)
-        else:
-            assigned = sched
-        results.append({
-            'professor': str(prof),
-            'scheduled_hours': sched,
-            'assigned_hours': assigned
-        })
+    results = [
+        {
+            'professor': str(name),
+            'scheduled_hours': round(float(scheduled.get(pid, 0.0)), 2),
+            'assigned_hours': round(float(hours), 2),
+        }
+        for pid, name, hours in professors
+    ]
     results.sort(key=lambda x: x['professor'])
     return results
 
@@ -217,7 +233,8 @@ def calculate_efficiency_score(df, w1=W1, w2=W2):
        A hole is an idle interval >= 1 hour between two sessions of the same major
        on the same day, excluding the scheduled lunch break (12:15 - 14:30).
     2. W (Waste Ratio): mean over 'cours' sessions of max(0, capacity - n_students) / capacity,
-       measuring unused room capacity for lectures.
+       measuring unused room capacity for lectures. Sessions without a room capacity or a
+       major are left out, because their waste is unknown.
 
     Formula:
       score = 100 * (1 - (w1 * min(G, 1) + w2 * W))
@@ -270,11 +287,8 @@ def calculate_efficiency_score(df, w1=W1, w2=W2):
         for _, row in cours_sessions.iterrows():
             cap = float(row.get('capacity', 0) or 0)
             n_stud = float(row.get('n_students', 0) or 0)
-            if cap > 0:
-                waste = max(0.0, cap - n_stud) / cap
-                waste_values.append(waste)
-            else:
-                waste_values.append(0.0)
+            if cap > 0 and not ('major_id' in row and pd.isna(row['major_id'])):
+                waste_values.append(max(0.0, cap - n_stud) / cap)
         waste_ratio = sum(waste_values) / len(waste_values) if waste_values else 0.0
 
     score = 100.0 * (1.0 - (w1 * min(gap_ratio, 1.0) + w2 * waste_ratio))
@@ -291,7 +305,7 @@ def get_analytics_overview():
     """Aggregates all timetable analytics into the overview payload."""
     df = build_schedule_dataframe()
     return {
-        "teaching_hours_per_professor": get_teaching_hours_per_professor(df),
+        "teaching_hours_per_professor": get_teaching_hours_per_professor(df, get_assigned_hours()),
         "sessions_per_type": get_sessions_per_type(df),
         "room_occupancy": get_room_occupancy_matrix(df),
         "efficiency": calculate_efficiency_score(df)
