@@ -2,6 +2,7 @@ from flask import jsonify, request
 from app.utils.request_helpers import parse_request_json
 from werkzeug.security import generate_password_hash
 from app import db
+from app.utils.validators import ValidationError, validate_email, validate_positive_int
 from app.models import Professor, User, ProfessorType
 from app.utils.email_service import send_credentials_email
 import secrets
@@ -107,6 +108,8 @@ def create_professor():
         if not data.get('email'):
             return jsonify({'error': 'email is required'}), 400
         
+        data['email'] = validate_email(data['email'])
+        
         # If name provided but not first_name/last_name, split it
         if data.get('name') and (not data.get('first_name') or not data.get('last_name')):
             parts = data['name'].strip().split()
@@ -120,6 +123,8 @@ def create_professor():
                 data['professor_type_id'] = first_type.id
             else:
                 return jsonify({'error': 'No professor type exists; create one first'}), 400
+        else:
+            data['professor_type_id'] = validate_positive_int(data['professor_type_id'], 'professor_type_id')
         
         # Check if email already exists
         existing_user = User.query.filter_by(email=data['email']).first()
@@ -206,6 +211,9 @@ def create_professor():
             'notification': notification,
         }), 201
         
+    except ValidationError as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 400
     except Exception as e:
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
@@ -282,6 +290,7 @@ def update_professor(professor_id):
         if 'name' in data and professor.user:
             professor.user.name = data['name']
         if 'email' in data and professor.user:
+            data['email'] = validate_email(data['email'])
             # Check if email is already taken by another user
             existing = User.query.filter_by(email=data['email']).first()
             if existing and existing.id != professor.user_id:
@@ -296,6 +305,7 @@ def update_professor(professor_id):
         if 'hiring_date' in data:
             professor.hiring_date = data['hiring_date']
         if 'professor_type_id' in data:
+            data['professor_type_id'] = validate_positive_int(data['professor_type_id'], 'professor_type_id')
             # Verify professor type exists
             professor_type = ProfessorType.query.get(data['professor_type_id'])
             if not professor_type:
@@ -321,6 +331,9 @@ def update_professor(professor_id):
             }
         }), 200
         
+    except ValidationError as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 400
     except Exception as e:
         db.session.rollback()
         return jsonify({'error': str(e)}), 500

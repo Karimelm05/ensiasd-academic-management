@@ -8,4 +8,5 @@ The original project was written by the G1 team. This file lists only OUR change
 | 2 | CORS + secret key | explicit origins, no default secret | any origin could call the API; secret was public | Yahya | #8 |
 | 3 | Solver logging | 84 print() replaced by logger | no log levels | Yahya | #10 |
 | 4 | Pytest suite | conftest, SQLite config, moved tests, outdated fixtures fixed | tests were scripts that needed MySQL or a running server | Yahya, Karim | #13 |
-| 5 | Token authentication | signed token, API hook enforces roles, frontend sends Bearer; public placeholder secret keys refused; broken curriculum form removed from the student page | the API was open to anyone | Karim | #2 |
+| 5 | Token authentication | signed token, API hook enforces roles, frontend sends Bearer; public placeholder secret keys refused; authorization gap closed: removed the student-page form that created course elements | the API was open to anyone | Karim | #2 |
+| 6 | Input validation | `validators.py` + student, professor, classroom and session controllers (create, update, bulk import); invalid input answers 400 | bad data reached the database | Mostafa, Karim | #9 |
