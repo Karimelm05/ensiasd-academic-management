@@ -122,8 +122,11 @@ def update_classroom(classroom_id):
                 classroom.name = data['name']
         
         # Update other fields if provided
-        if 'capacity' in data and data['capacity'] is not None:
-            classroom.capacity = validate_positive_int(data['capacity'], 'capacity')
+        if 'capacity' in data:
+            classroom.capacity = (
+                None if data['capacity'] is None
+                else validate_positive_int(data['capacity'], 'capacity')
+            )
         if 'building' in data:
             classroom.building = data['building']
         if 'equipment' in data:

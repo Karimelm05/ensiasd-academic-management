@@ -139,3 +139,27 @@ def test_student_with_generated_email_can_still_be_edited(
                           json={"first_name": "Sarah", "last_name": last_name,
                                 "email": email, "major_id": major})
     assert response.status_code == 200, response.get_json()
+
+
+def test_bulk_import_rejects_invalid_rows(client: FlaskClient, auth_headers, major) -> None:
+    rows = [
+        {"first_name": "A", "last_name": "B", "email": "NOT-AN-EMAIL", "major_id": major},
+        {"first_name": "C", "last_name": "D", "email": "c.d@university.ma", "major_id": True},
+        {"first_name": "E", "last_name": "F", "email": "E.F@University.ma", "major_id": str(major)},
+    ]
+    response = client.post(f"{API}/students/bulk", headers=auth_headers,
+                           json={"students": rows, "send_welcome_emails": False,
+                                 "auto_enroll": False})
+    assert response.status_code == 201, response.get_json()
+    assert response.get_json()["summary"] == {"total_rows": 3, "successful": 1, "failed": 2}
+    assert [user.email for user in User.query.filter_by(type="student")] == ["e.f@university.ma"]
+
+
+def test_classroom_capacity_can_be_cleared(client: FlaskClient, auth_headers) -> None:
+    client.post(f"{API}/classrooms", headers=auth_headers,
+                json={"name": "Amphi A", "capacity": 30})
+    room_id = Classroom.query.one().id
+    response = client.put(f"{API}/classrooms/{room_id}", headers=auth_headers,
+                          json={"capacity": None})
+    assert response.status_code == 200, response.get_json()
+    assert db.session.get(Classroom, room_id).capacity is None
