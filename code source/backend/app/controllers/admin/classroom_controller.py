@@ -15,9 +15,9 @@ def create_classroom():
             return jsonify({'error': 'Invalid JSON payload'}), 400
 
         # Validate required fields
-        if 'name' not in data or not str(data['name']).strip():
+        if not isinstance(data.get('name'), str) or not data['name'].strip():
             return jsonify({'error': 'name is required and cannot be empty'}), 400
-        data['name'] = str(data['name']).strip()
+        data['name'] = data['name'].strip()
 
         if 'capacity' in data and data['capacity'] is not None:
             data['capacity'] = validate_positive_int(data['capacity'], 'capacity')
@@ -107,10 +107,9 @@ def update_classroom(classroom_id):
         
         # Check if name is being changed and if it conflicts
         if 'name' in data:
-            name_val = str(data['name']).strip()
-            if not name_val:
+            if not isinstance(data['name'], str) or not data['name'].strip():
                 return jsonify({'error': 'name cannot be empty'}), 400
-            data['name'] = name_val
+            data['name'] = data['name'].strip()
             if data['name'] != classroom.name:
                 existing_classroom = Classroom.query.filter_by(
                     name=data['name']
