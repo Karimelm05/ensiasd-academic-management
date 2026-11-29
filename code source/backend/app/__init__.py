@@ -17,6 +17,12 @@ def create_app(config_name='default'):
     app = Flask(__name__)
     app.config.from_object(config[config_name])
 
+    # Require SECRET_KEY for non-testing environments
+    if not app.config.get('TESTING') and not app.config.get('SECRET_KEY'):
+        raise RuntimeError(
+            "SECRET_KEY is not set: copy .env.example to .env"
+        )
+
     # Setup logging
     setup_logger(app)
 
@@ -27,8 +33,8 @@ def create_app(config_name='default'):
     migrate.init_app(app, db)
 
     # Enable CORS for frontend access
-    CORS(app, 
-         origins="*",
+    CORS(app,
+         origins=app.config['CORS_ORIGINS'],
          methods=["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
          allow_headers=["Content-Type", "Authorization"],
          supports_credentials=True)
