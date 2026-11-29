@@ -10,12 +10,30 @@ db = SQLAlchemy()
 migrate = Migrate()
 
 
+# Keys printed in this repository: anyone could sign an admin token with them.
+PUBLIC_SECRET_KEYS = {
+    'your-secret-key',
+    'your-secret-key-here',
+    'a-hard-to-guess-string',
+    'a-super-secret-key-that-is-long-and-random',
+}
+
+
 def create_app(config_name='default'):
     """
     Application factory function.
     """
     app = Flask(__name__)
     app.config.from_object(config[config_name])
+
+    # Require SECRET_KEY for non-testing environments
+    secret_key = app.config.get('SECRET_KEY')
+    if not app.config.get('TESTING') and (not secret_key or secret_key in PUBLIC_SECRET_KEYS):
+        raise RuntimeError(
+            "SECRET_KEY is not set or is a public placeholder: copy .env.example to .env "
+            "and set your own value "
+            "(python -c \"import secrets; print(secrets.token_hex(32))\")"
+        )
 
     # Setup logging
     setup_logger(app)
@@ -27,8 +45,8 @@ def create_app(config_name='default'):
     migrate.init_app(app, db)
 
     # Enable CORS for frontend access
-    CORS(app, 
-         origins="*",
+    CORS(app,
+         origins=app.config['CORS_ORIGINS'],
          methods=["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
          allow_headers=["Content-Type", "Authorization"],
          supports_credentials=True)

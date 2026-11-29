@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label"
 import { GraduationCap, Shield, BookOpen, Users, Eye, EyeOff, Loader2, AlertCircle } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { authLogin, ApiError } from "@/lib/api"
+import { clearSession, storeSession } from "@/lib/session"
 import { useToast } from "@/hooks/use-toast"
 
 export default function LoginPage() {
@@ -39,10 +40,17 @@ export default function LoginPage() {
     try {
       const response = await authLogin({ email, password, role: selectedRole })
 
-      // Store user info by role
+      if (!response.token) {
+        throw new ApiError("Login response has no token", 500)
+      }
+
+      // Drop any previous session first, so no stale admin/professor/student entry survives
+      clearSession()
+
+      // Store the token and the user info only once the role is validated
       if (response.role === "admin" && response.admin) {
-        if (typeof window !== "undefined") {
-          localStorage.setItem("admin", JSON.stringify(response.admin))
+        if (!storeSession(response.token, "admin", response.admin)) {
+          throw new ApiError("Cannot store the session: browser storage is blocked", 500)
         }
         toast({
           title: "Login successful",
@@ -50,8 +58,8 @@ export default function LoginPage() {
         })
         router.push("/admin")
       } else if (response.role === "professor" && response.professor) {
-        if (typeof window !== "undefined") {
-          localStorage.setItem("professor", JSON.stringify(response.professor))
+        if (!storeSession(response.token, "professor", response.professor)) {
+          throw new ApiError("Cannot store the session: browser storage is blocked", 500)
         }
         toast({
           title: "Connexion réussie",
@@ -59,8 +67,8 @@ export default function LoginPage() {
         })
         router.push("/professor")
       } else if (response.role === "student" && response.student) {
-        if (typeof window !== "undefined") {
-          localStorage.setItem("student", JSON.stringify(response.student))
+        if (!storeSession(response.token, "student", response.student)) {
+          throw new ApiError("Cannot store the session: browser storage is blocked", 500)
         }
         toast({
           title: "Connexion réussie",

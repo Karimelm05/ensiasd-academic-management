@@ -56,6 +56,7 @@ Key Features:
 from datetime import datetime, timedelta, time, date
 from typing import List, Dict, Tuple, Set
 import json
+import logging
 from collections import defaultdict
 
 from ortools.sat.python import cp_model
@@ -72,6 +73,9 @@ from app.models import (
     Module,
     Major,
 )
+
+
+logger = logging.getLogger(__name__)
 
 
 class TimeSlot:
@@ -256,20 +260,20 @@ class AdvancedTimetableGenerator:
                 all_majors = db.session.query(Major).all()
                 major_ids = [m.id for m in all_majors]
             
-            print(f"\n{'='*80}")
-            print(f"[ACADEMIC] ADVANCED TIMETABLE GENERATION")
-            print(f"{'='*80}")
-            print(f"[BOOKS] Majors: {len(major_ids)}")
-            print(f"[CALENDAR] Semester: {self.weeks} weeks")
-            print(f"[DATE] Start Date: {self.start_date}")
+            logger.info(f"\n{'='*80}")
+            logger.info(f"[ACADEMIC] ADVANCED TIMETABLE GENERATION")
+            logger.info(f"{'='*80}")
+            logger.info(f"[BOOKS] Majors: {len(major_ids)}")
+            logger.info(f"[CALENDAR] Semester: {self.weeks} weeks")
+            logger.info(f"[DATE] Start Date: {self.start_date}")
             
             # Load all modules for selected majors
             all_modules = db.session.query(Module).filter(Module.major_id.in_(major_ids)).all()
-            print(f"[BOOK] Modules: {len(all_modules)}")
+            logger.info(f"[BOOK] Modules: {len(all_modules)}")
             
             # Load classrooms
             self.classrooms = db.session.query(Classroom).all()
-            print(f"[SCHOOL] Classrooms: {len(self.classrooms)}")
+            logger.info(f"[SCHOOL] Classrooms: {len(self.classrooms)}")
             
             # Process each module's assignments
             cours_count = td_count = tp_count = 0
@@ -340,10 +344,10 @@ class AdvancedTimetableGenerator:
                     # Build Cours [EMOJI] TD dependencies
                     if cours_req and td_req:
                         self.cours_td_dependencies[module.id] = [cours_req, td_req]
-                        print(f"  [LINK] {module.code}: Cours [EMOJI] TD dependency established")
+                        logger.info(f"  [LINK] {module.code}: Cours [EMOJI] TD dependency established")
                     elif td_req and not cours_req:
                         # TD without Cours - this violates the rule!
-                        print(f"  [WARN]  {module.code}: TD exists without Cours (INVALID)")
+                        logger.warning(f"  [WARN]  {module.code}: TD exists without Cours (INVALID)")
                         # Remove this TD requirement
                         self.session_requirements.remove(td_req)
                         td_count -= 1
@@ -386,18 +390,18 @@ class AdvancedTimetableGenerator:
                             self.session_requirements.extend([tp_g1, tp_g2])
                             self.tp_groups[module.id] = [tp_g1, tp_g2]
                             
-                            print(f"  [GROUPS] {module.code}: TP split into 2 groups")
+                            logger.info(f"  [GROUPS] {module.code}: TP split into 2 groups")
             
             # Load teacher availability
             self._load_teacher_availability()
             
-            print(f"\n[CHART] REQUIREMENTS SUMMARY:")
-            print(f"   [EMOJI] Cours sessions: {cours_count}")
-            print(f"   [EMOJI] TD sessions: {td_count}")
-            print(f"   [EMOJI] TP sessions: {tp_count} (in {len(self.tp_groups)} group pairs)")
-            print(f"   [EMOJI] Cours[EMOJI]TD dependencies: {len(self.cours_td_dependencies)}")
-            print(f"   [EMOJI] Total requirements: {len(self.session_requirements)}")
-            print(f"{'='*80}\n")
+            logger.info(f"\n[CHART] REQUIREMENTS SUMMARY:")
+            logger.info(f"   [EMOJI] Cours sessions: {cours_count}")
+            logger.info(f"   [EMOJI] TD sessions: {td_count}")
+            logger.info(f"   [EMOJI] TP sessions: {tp_count} (in {len(self.tp_groups)} group pairs)")
+            logger.info(f"   [EMOJI] Cours[EMOJI]TD dependencies: {len(self.cours_td_dependencies)}")
+            logger.info(f"   [EMOJI] Total requirements: {len(self.session_requirements)}")
+            logger.info(f"{'='*80}\n")
             
             self.log_step(
                 "Data Loading",
@@ -451,13 +455,13 @@ class AdvancedTimetableGenerator:
         try:
             self.log_step("Model Building", "in_progress", "Building OR-Tools CP-SAT model...")
             
-            print(f"\n{'='*80}")
-            print(f" BUILDING GLOBAL TIMETABLE MODEL (SINGLE WEEKLY PATTERN)")
-            print(f"{'='*80}")
+            logger.info(f"\n{'='*80}")
+            logger.info(f" BUILDING GLOBAL TIMETABLE MODEL (SINGLE WEEKLY PATTERN)")
+            logger.info(f"{'='*80}")
             
             # Create variables for SINGLE WEEK that will repeat across all weeks
             # This ensures consistency and no conflicts
-            print(" Creating scheduling variables for ONE consistent weekly pattern...")
+            logger.info(" Creating scheduling variables for ONE consistent weekly pattern...")
             var_count = 0
             
             for req_idx, req in enumerate(self.session_requirements):
@@ -512,10 +516,10 @@ class AdvancedTimetableGenerator:
                                 )
                                 var_count += 1
             
-            print(f"   [OK] Created {var_count} variables")
+            logger.info(f"   [OK] Created {var_count} variables")
             
             # Add constraints
-            print("\n[LOCK] Adding constraints...")
+            logger.info("\n[LOCK] Adding constraints...")
             self._add_basic_constraints()
             self._add_tp_separation_from_cours_td()  # CRITICAL: TP cannot overlap with Cours/TD
             self._add_cours_td_sequencing()
@@ -526,7 +530,7 @@ class AdvancedTimetableGenerator:
             self._add_teacher_constraints()
             self._add_classroom_constraints()
             
-            print(f"{'='*80}\n")
+            logger.info(f"{'='*80}\n")
             
             self.log_step(
                 "Model Building",
@@ -540,7 +544,7 @@ class AdvancedTimetableGenerator:
     
     def _add_basic_constraints(self):
         """Add basic scheduling constraints - exactly 1 slot per requirement (repeats all weeks)"""
-        print("  1  Basic constraints (each requirement gets exactly ONE weekly slot)...")
+        logger.info("  1  Basic constraints (each requirement gets exactly ONE weekly slot)...")
         
         constraint_count = 0
         for req_idx, req in enumerate(self.session_requirements):
@@ -553,7 +557,7 @@ class AdvancedTimetableGenerator:
                 self.model.Add(sum(req_vars) == 1)
                 constraint_count += 1
         
-        print(f"      Added {constraint_count} basic constraints")
+        logger.info(f"      Added {constraint_count} basic constraints")
     
     def _add_tp_separation_from_cours_td(self):
         """
@@ -561,7 +565,7 @@ class AdvancedTimetableGenerator:
         For each major, TP sessions (which use 'morning' or 'evening' blocks)
         must not overlap with any Cours/TD sessions in those time periods
         """
-        print("  2  TP separation from Cours/TD (CRITICAL - no mixing)...")
+        logger.info("  2  TP separation from Cours/TD (CRITICAL - no mixing)...")
         
         count = 0
         # Group requirements by major and session_type
@@ -633,7 +637,7 @@ class AdvancedTimetableGenerator:
                                     self.model.Add(tp_var + ct_var <= 1)
                                     count += 1
         
-        print(f"     [OK] Added {count} TP separation constraints (no TP+Cours/TD mixing)")
+        logger.info(f"     [OK] Added {count} TP separation constraints (no TP+Cours/TD mixing)")
     
     def _add_cours_td_sequencing(self):
         """
@@ -642,7 +646,7 @@ class AdvancedTimetableGenerator:
         - TD cannot exist without Cours being scheduled first
         - TD must come AFTER Cours (later in week or later time on same day)
         """
-        print("  3  Cours → TD sequencing constraints (STRICT: TD requires Cours first)...")
+        logger.info("  3  Cours → TD sequencing constraints (STRICT: TD requires Cours first)...")
         
         count = 0
         for module_id, (cours_req, td_req) in self.cours_td_dependencies.items():
@@ -691,7 +695,7 @@ class AdvancedTimetableGenerator:
                                             self.model.Add(cours_var + td_var <= 1)
                                             count += 1
         
-        print(f"     [OK] Added {count} Cours→TD sequencing constraints (TD must follow Cours)")
+        logger.info(f"     [OK] Added {count} Cours→TD sequencing constraints (TD must follow Cours)")
     
     def _add_tp_group_alternation(self):
         """
@@ -702,7 +706,7 @@ class AdvancedTimetableGenerator:
           * Time slot 1: Module A Group 1 + Module B Group 2
           * Time slot 2: Module A Group 2 + Module B Group 1 (groups switch)
         """
-        print("  4  TP group scheduling with cross-module mixing...")
+        logger.info("  4  TP group scheduling with cross-module mixing...")
         
         count = 0
         
@@ -751,7 +755,7 @@ class AdvancedTimetableGenerator:
                             # - Group 2 of TP B goes to classroom 2 at slot 1
                             # - They switch at slot 2
         
-        print(f"     [OK] TP cross-module mixing enabled (2 TPs can share time period)")
+        logger.info(f"     [OK] TP cross-module mixing enabled (2 TPs can share time period)")
     
     
     def _add_tp_separation_constraints(self):
@@ -759,12 +763,12 @@ class AdvancedTimetableGenerator:
         TP Separation: RELAXED - TP can be on same day as Cours/TD, just not overlapping slots
         This gives more flexibility for scheduling
         """
-        print("  5  TP day allocation (RELAXED - handled by conflict constraints)...")
+        logger.info("  5  TP day allocation (RELAXED - handled by conflict constraints)...")
         
         count = 0
         # Simply rely on the student conflict constraints to prevent overlaps
         # No need for strict separation by day
-        print(f"      TP separation handled by student conflict constraints")
+        logger.info(f"      TP separation handled by student conflict constraints")
     
     def _add_teacher_constraints(self):
         """
@@ -772,7 +776,7 @@ class AdvancedTimetableGenerator:
         - No double-booking: teacher can only teach one session at a time
         - Respect availability
         """
-        print("  6  Teacher no-conflict constraints (no double-booking)...")
+        logger.info("  6  Teacher no-conflict constraints (no double-booking)...")
         
         count = 0
         # For each teacher, day, slot - at most 1 session
@@ -802,14 +806,14 @@ class AdvancedTimetableGenerator:
                         self.model.Add(sum(vars_at_this_time) <= 1)
                         count += 1
         
-        print(f"      Added {count} teacher no-conflict constraints")
+        logger.info(f"      Added {count} teacher no-conflict constraints")
     
     def _add_student_conflict_constraints(self):
         """
         SIMPLIFIED: Student Conflict Prevention
         Students in the same major cannot have overlapping classes at same slot
         """
-        print("  7  Student conflict prevention (simplified - same slot only)...")
+        logger.info("  7  Student conflict prevention (simplified - same slot only)...")
         
         count = 0
         # Group all requirements by major
@@ -842,7 +846,7 @@ class AdvancedTimetableGenerator:
                         self.model.Add(sum(slot_vars) <= 1)
                         count += 1
         
-        print(f"      Added {count} student conflict constraints")
+        logger.info(f"      Added {count} student conflict constraints")
     
     def _add_teacher_workload_constraints(self):
         """
@@ -853,7 +857,7 @@ class AdvancedTimetableGenerator:
         - 1h TD = 1.5h equivalent
         - 1h TP = 1.0h equivalent
         """
-        print("  7  Teacher workload limits (respecting weekly quotas by type)...")
+        logger.warning("  7  Teacher workload limits (respecting weekly quotas by type)...")
         
         from app.models import Professor, ProfessorType
         
@@ -909,18 +913,18 @@ class AdvancedTimetableGenerator:
             if not prof_type.is_vacataire and total_equiv_hours > max_hours:
                 # This is a hard constraint - assignments exceed quota
                 # We should warn but OR-Tools will still try to schedule
-                print(f"      [WARN] {professor.user.name} ({prof_type.name}): {total_equiv_hours:.1f}h > {max_hours}h quota")
+                logger.warning(f"      [WARN] {professor.user.name} ({prof_type.name}): {total_equiv_hours:.1f}h > {max_hours}h quota")
                 count += 1
         
         # Report violations
         if violations:
-            print(f"      [WARN] {len(violations)} teacher(s) exceed workload quota:")
+            logger.warning(f"      [WARN] {len(violations)} teacher(s) exceed workload quota:")
             for v in violations:
-                print(f"        - {v['professor']} ({v['type']}): {v['assigned_hours']:.1f}h / {v['max_hours']}h (+{v['excess']:.1f}h)")
+                logger.warning(f"        - {v['professor']} ({v['type']}): {v['assigned_hours']:.1f}h / {v['max_hours']}h (+{v['excess']:.1f}h)")
         else:
-            print(f"      [OK] All teachers within workload limits")
+            logger.info(f"      [OK] All teachers within workload limits")
         
-        print(f"      Checked workload for {len(prof_requirements)} teachers")
+        logger.info(f"      Checked workload for {len(prof_requirements)} teachers")
     
     def _add_classroom_constraints(self):
         """
@@ -929,7 +933,7 @@ class AdvancedTimetableGenerator:
         - If multiple majors need same classroom at same time, OR-Tools distributes to available classrooms
         - Automatic conflict resolution by allowing alternative classrooms
         """
-        print("  9  Classroom allocation with multi-major conflict resolution...")
+        logger.info("  9  Classroom allocation with multi-major conflict resolution...")
         
         count = 0
         # For each room, day, slot - at most 1 session (across ALL majors)
@@ -959,20 +963,20 @@ class AdvancedTimetableGenerator:
                         self.model.Add(sum(var_list) <= 1)
                         count += 1
         
-        print(f"      Added {count} classroom conflict resolution constraints")
-        print(f"      Multiple majors automatically distributed to available classrooms")
+        logger.info(f"      Added {count} classroom conflict resolution constraints")
+        logger.info(f"      Multiple majors automatically distributed to available classrooms")
     
     def solve(self):
         """Step 3: Solve the model"""
         try:
             self.log_step("Solving", "in_progress", "Running OR-Tools CP-SAT solver...")
             
-            print(f"\n{'='*80}")
-            print(f"[ROCKET] SOLVING MODEL")
-            print(f"{'='*80}")
+            logger.info(f"\n{'='*80}")
+            logger.info(f"[ROCKET] SOLVING MODEL")
+            logger.info(f"{'='*80}")
             
             if len(self.schedule_vars) == 0:
-                print("[WARN]  No variables to solve")
+                logger.warning("[WARN]  No variables to solve")
                 return None
             
             solver = cp_model.CpSolver()
@@ -983,27 +987,27 @@ class AdvancedTimetableGenerator:
             # Add optimization objective: maximize scheduled sessions
             self.model.Maximize(sum(self.schedule_vars.values()))
             
-            print(f"[CHART] Variables: {len(self.schedule_vars)}")
-            print(f"[TIMER]  Timeout: 600 seconds")
-            print(f"[REFRESH] Workers: 8")
-            print(f"\n[SEARCH] Searching for solution...\n")
+            logger.info(f"[CHART] Variables: {len(self.schedule_vars)}")
+            logger.info(f"[TIMER]  Timeout: 600 seconds")
+            logger.info(f"[REFRESH] Workers: 8")
+            logger.info(f"\n[SEARCH] Searching for solution...\n")
             
             status = solver.Solve(self.model)
             
-            print(f"\n{'='*80}")
+            logger.info(f"\n{'='*80}")
             
             if status == cp_model.OPTIMAL:
-                print("[OK] OPTIMAL SOLUTION FOUND!")
+                logger.info("[OK] OPTIMAL SOLUTION FOUND!")
                 self.log_step("Solving", "success", "Optimal solution found", 
                             {'status': 'OPTIMAL', 'objective': solver.ObjectiveValue()})
                 return solver
             elif status == cp_model.FEASIBLE:
-                print("[OK] FEASIBLE SOLUTION FOUND!")
+                logger.info("[OK] FEASIBLE SOLUTION FOUND!")
                 self.log_step("Solving", "success", "Feasible solution found",
                             {'status': 'FEASIBLE', 'objective': solver.ObjectiveValue()})
                 return solver
             else:
-                print(f"[ERROR] NO SOLUTION FOUND (Status: {status})")
+                logger.error(f"[ERROR] NO SOLUTION FOUND (Status: {status})")
                 self.log_step("Solving", "failed", f"No solution (status: {status})")
                 return None
                 
@@ -1016,9 +1020,9 @@ class AdvancedTimetableGenerator:
         try:
             self.log_step("Schedule Creation", "in_progress", "Creating global timetable...")
             
-            print(f"\n{'='*80}")
-            print(f" CREATING GLOBAL TIMETABLE (SINGLE PATTERN  {self.weeks} WEEKS)")
-            print(f"{'='*80}")
+            logger.info(f"\n{'='*80}")
+            logger.info(f" CREATING GLOBAL TIMETABLE (SINGLE PATTERN  {self.weeks} WEEKS)")
+            logger.info(f"{'='*80}")
             
             created_count = 0
             days_map = {
@@ -1034,7 +1038,7 @@ class AdvancedTimetableGenerator:
                     day_name = self.days[day_idx]
                     room = self.classrooms[room_idx]
                     
-                    print(f"   {req.module_code} {req.session_type.upper()} - {day_name} {slot} (Room {room.name})")
+                    logger.info(f"   {req.module_code} {req.session_type.upper()} - {day_name} {slot} (Room {room.name})")
                     
                     # Replicate this slot across ALL weeks
                     for week in range(self.weeks):
@@ -1095,8 +1099,8 @@ class AdvancedTimetableGenerator:
             
             db.session.commit()
             
-            print(f" Created {created_count} schedule entries (single pattern replicated across {self.weeks} weeks)")
-            print(f"{'='*80}\n")
+            logger.info(f" Created {created_count} schedule entries (single pattern replicated across {self.weeks} weeks)")
+            logger.info(f"{'='*80}\n")
             
             self.log_step("Schedule Creation", "success", f"Created {created_count} schedules")
             return created_count
@@ -1113,9 +1117,9 @@ class AdvancedTimetableGenerator:
         start_time = datetime.now()
         
         try:
-            print(f"\n{'#'*80}")
-            print(f"#{'GLOBAL TIMETABLE GENERATION (SINGLE PATTERN)'.center(78)}#")
-            print(f"{'#'*80}\n")
+            logger.info(f"\n{'#'*80}")
+            logger.info(f"#{'GLOBAL TIMETABLE GENERATION (SINGLE PATTERN)'.center(78)}#")
+            logger.info(f"{'#'*80}\n")
             
             # Update request status
             self.generation_request.status = 'in_progress'
@@ -1150,16 +1154,16 @@ class AdvancedTimetableGenerator:
             
             db.session.commit()
             
-            print(f"\n{'#'*80}")
-            print(f"#{'GENERATION COMPLETED SUCCESSFULLY'.center(78)}#")
-            print(f"{'#'*80}")
-            print(f"\n[CHART] FINAL RESULTS:")
-            print(f"   [OK] Schedules Created: {created_count}")
-            print(f"   [OK] Conflicts: 0 (Constraint-based generation)")
-            print(f"   [EMOJI] Success Rate: {success_rate:.1f}%")
-            print(f"   [TIMER]  Duration: {duration:.2f} seconds")
-            print(f"   [EMOJI] Status: {self.generation_request.status.upper()}")
-            print(f"\n{'#'*80}\n")
+            logger.info(f"\n{'#'*80}")
+            logger.info(f"#{'GENERATION COMPLETED SUCCESSFULLY'.center(78)}#")
+            logger.info(f"{'#'*80}")
+            logger.info(f"\n[CHART] FINAL RESULTS:")
+            logger.info(f"   [OK] Schedules Created: {created_count}")
+            logger.info(f"   [OK] Conflicts: 0 (Constraint-based generation)")
+            logger.info(f"   [EMOJI] Success Rate: {success_rate:.1f}%")
+            logger.info(f"   [TIMER]  Duration: {duration:.2f} seconds")
+            logger.info(f"   [EMOJI] Status: {self.generation_request.status.upper()}")
+            logger.info(f"\n{'#'*80}\n")
             
             return {
                 'status': 'success',
@@ -1178,11 +1182,11 @@ class AdvancedTimetableGenerator:
             self.generation_request.generation_time_seconds = duration
             db.session.commit()
             
-            print(f"\n{'#'*80}")
-            print(f"#{'GENERATION FAILED'.center(78)}#")
-            print(f"{'#'*80}")
-            print(f"\n[ERROR] ERROR: {str(e)}")
-            print(f"\n{'#'*80}\n")
+            logger.error(f"\n{'#'*80}")
+            logger.error(f"#{'GENERATION FAILED'.center(78)}#")
+            logger.error(f"{'#'*80}")
+            logger.error(f"\n[ERROR] ERROR: {str(e)}")
+            logger.error(f"\n{'#'*80}\n")
             
             return {
                 'status': 'error',
