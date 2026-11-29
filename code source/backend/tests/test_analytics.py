@@ -10,6 +10,8 @@ Verifies T09 requirements:
 """
 import os
 import tempfile
+from types import SimpleNamespace
+
 import pandas as pd
 import pytest
 
@@ -22,6 +24,16 @@ from app.services.analytics_service import (
     W1,
     W2,
 )
+from app.utils.auth import create_token
+
+
+@pytest.fixture()
+def client(app):
+    """Test client that sends an admin token (the API requires one since T01)."""
+    admin_client = app.test_client()
+    token = create_token(SimpleNamespace(id=1, type="admin"))
+    admin_client.environ_base["HTTP_AUTHORIZATION"] = f"Bearer {token}"
+    return admin_client
 
 
 @pytest.fixture
@@ -233,3 +245,11 @@ def test_analytics_overview_endpoint(client):
     assert 'score' in data['efficiency']
     assert 'gap_ratio' in data['efficiency']
     assert 'waste_ratio' in data['efficiency']
+
+
+def test_analytics_overview_student_is_403(client):
+    """Analytics is admin only."""
+    token = create_token(SimpleNamespace(id=2, type="student"))
+    response = client.get('/api/v1/analytics/overview',
+                          headers={"Authorization": f"Bearer {token}"})
+    assert response.status_code == 403
