@@ -32,3 +32,8 @@ Flask-CORS
 
 # Email Support
 Flask-Mail==0.9.1
+
+# Analytics & Visualization
+pandas
+matplotlib
+

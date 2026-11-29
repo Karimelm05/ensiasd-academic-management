@@ -26,6 +26,7 @@ from app.routes.admin import (
 )
 from app.routes.professor_dashboard_routes import professor_dashboard_bp
 from app.routes.auth_routes import auth_bp
+from app.routes.admin.analytics_routes import analytics_bp
 
 # Create main API blueprint
 api = Blueprint('api', __name__)
@@ -50,5 +51,7 @@ api.register_blueprint(timetable_generation_bp)
 api.register_blueprint(event_bp)
 api.register_blueprint(event_schedule_bp)
 api.register_blueprint(professor_dashboard_bp)
+api.register_blueprint(analytics_bp)
+
 
 
