@@ -444,7 +444,7 @@ def resolve_conflict(conflict_id):
         strategy = data.get('strategy')
         params = data.get('params', {})
         
-        if strategy:
+        if strategy and strategy != 'manual':
             schedule = conflict.schedule
             if not schedule:
                 return jsonify({'error': 'Schedule not found'}), 404

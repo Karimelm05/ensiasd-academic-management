@@ -8,6 +8,10 @@ Verifies T05 requirements:
 - An empty body returns 400, not 500
 """
 from datetime import datetime, date, time
+from types import SimpleNamespace
+
+import pytest
+
 from app import db
 from app.models import (
     Schedule,
@@ -16,6 +20,16 @@ from app.models import (
     AcademicSession,
 )
 from app.controllers.admin import timetable_generation_controller
+from app.utils.auth import create_token
+
+
+@pytest.fixture()
+def client(app):
+    """Test client that sends an admin token (the API requires one since T01)."""
+    admin_client = app.test_client()
+    token = create_token(SimpleNamespace(id=1, type="admin"))
+    admin_client.environ_base["HTTP_AUTHORIZATION"] = f"Bearer {token}"
+    return admin_client
 
 
 def _create_test_schedule_and_conflict(generation_id="gen-test-1", room_id=10, resolution_status="pending"):
@@ -166,3 +180,20 @@ def test_resolve_conflict_empty_body_returns_400(client, app):
     assert response.status_code == 400
     data = response.get_json()
     assert "error" in data
+
+
+def test_resolve_conflict_manual_button(client, app):
+    """The UI's "Resolve manually" suggestion sends strategy='manual' and must succeed."""
+    with app.app_context():
+        _, conflict = _create_test_schedule_and_conflict()
+        conflict_id = conflict.id
+
+    response = client.post(
+        f"/api/v1/timetable-generation/conflicts/{conflict_id}/resolve",
+        json={"strategy": "manual", "params": {}},
+    )
+    assert response.status_code == 200, response.get_json()
+
+    with app.app_context():
+        updated = db.session.query(ScheduleConflict).get(conflict_id)
+        assert updated.resolution_status == "manually_resolved"
