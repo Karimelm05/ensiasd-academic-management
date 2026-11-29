@@ -12,6 +12,7 @@ from app.models import (
     Event,
 )
 from datetime import datetime, timedelta
+from app.utils.auth import create_token
 
 
 def admin_login():
@@ -43,6 +44,7 @@ def admin_login():
         
         return jsonify({
             'message': 'Login successful',
+            'token': create_token(user),
             'admin': {
                 'id': admin.id,
                 'user_id': user.id,
