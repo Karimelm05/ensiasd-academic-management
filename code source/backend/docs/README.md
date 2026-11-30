@@ -1,5 +1,9 @@
 # Academic Scheduling Backend
 
+> **Note:** This document is historical. For the current Linux-first setup, see
+> [`../README.md`](../README.md). Archived G1 phase documents live in
+> [`docs/legacy/`](../../../docs/legacy/).
+
 This is a Flask-based backend application for an academic scheduling system. It follows an MVC-like pattern and uses Flask-SQLAlchemy for database interaction with MySQL.
 
 

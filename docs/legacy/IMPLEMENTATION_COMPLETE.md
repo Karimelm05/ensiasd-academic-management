@@ -216,14 +216,14 @@ Update Results → Return Success
 ### 1. Code Files
 
 #### Main Implementation
-- ✅ **[advanced_timetable_generator.py](../app/services/advanced_timetable_generator.py)**
+- ✅ **[advanced_timetable_generator.py](../../code%20source/backend/app/services/advanced_timetable_generator.py)**
   - Complete generator implementation
   - 1,200+ lines
   - Fully documented
   - All constraints implemented
 
 #### Integration
-- ✅ **[timetable_generation_controller.py](../app/controllers/admin/timetable_generation_controller.py)**
+- ✅ **[timetable_generation_controller.py](../../code%20source/backend/app/controllers/admin/timetable_generation_controller.py)**
   - Updated to use new generator
   - All endpoints working
   - Backward compatible
@@ -237,27 +237,27 @@ Update Results → Return Success
 ### 2. Documentation
 
 #### Comprehensive Guides
-- ✅ **[ADVANCED_TIMETABLE_GENERATION.md](./ADVANCED_TIMETABLE_GENERATION.md)**
+- ✅ **[ADVANCED_TIMETABLE_GENERATION.md](../../code%20source/backend/docs/ADVANCED_TIMETABLE_GENERATION.md)**
   - Complete technical documentation
   - All features explained
   - 3,000+ words
 
-- ✅ **[TIMETABLE_QUICK_REFERENCE.md](./TIMETABLE_QUICK_REFERENCE.md)**
+- ✅ **[TIMETABLE_QUICK_REFERENCE.md](../../code%20source/backend/docs/TIMETABLE_QUICK_REFERENCE.md)**
   - Quick start guide
   - Common scenarios
   - Troubleshooting tips
 
-- ✅ **[TIMETABLE_ARCHITECTURE.md](./TIMETABLE_ARCHITECTURE.md)**
+- ✅ **[TIMETABLE_ARCHITECTURE.md](../../code%20source/backend/docs/TIMETABLE_ARCHITECTURE.md)**
   - System architecture diagrams
   - Component breakdowns
   - Visual examples
 
-- ✅ **[TIMETABLE_COMPARISON.md](./TIMETABLE_COMPARISON.md)**
+- ✅ **[TIMETABLE_COMPARISON.md](../../code%20source/backend/docs/TIMETABLE_COMPARISON.md)**
   - Old vs New comparison
   - Performance metrics
   - Migration guide
 
-- ✅ **[ADVANCED_TIMETABLE_README.md](./ADVANCED_TIMETABLE_README.md)**
+- ✅ **[ADVANCED_TIMETABLE_README.md](../../code%20source/backend/docs/ADVANCED_TIMETABLE_README.md)**
   - Executive summary
   - Quick start
   - Complete reference
