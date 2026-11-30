@@ -101,7 +101,7 @@ These are the ten findings of our initial audit.
 | Mostafa, Karim | Input validation, conflict resolution, analytics | #9, #11, #12 |
 | Mostafa, Karim | READMEs and archive of the G1 phase documents | #3, #4 |
 
-Karim also integrated the pull requests and assembled this report. The presentation and the report section 4.3 are the work of Mostafa and Karim (#6, #5).
+Karim also integrated the pull requests and assembled this report. The presentation and the report section 4.3 are the work of Mostafa and Karim (#6, #5). The interface identity (name Tempus, logo, palette, typography) was designed by Mostafa and applied to the frontend by Karim.
 
 <!-- include sections/karim.md -->
 
@@ -153,7 +153,9 @@ Known limits of the application as it is on `main`. The details of each area are
 - **Unknown API paths and wrong methods answer 404 or 405** without asking for a token.
 - **`POST /admin/login` returns the raw error text** on an unexpected failure (G1 code).
 - **Three event-schedule read routes answer 500 when events exist** (`GET /event-schedules`, `/event-schedules/<id>` and `/event-schedules/event/<id>`): the code reads `Event.event_type` and `EventSchedule.status`, which do not exist (G1; the frontend does not call them).
-- **From the G1 code**: practical-work group splitting is disabled in the solver, notifications are mock data, the frontend still has 12 TypeScript errors, and the migration chain cannot build an empty database.
+- **From the G1 code**: practical-work group splitting is disabled in the solver, notifications are mock data, the frontend still has 11 TypeScript errors, and the migration chain cannot build an empty database.
+- **Admin log out does not call the backend logout route** (the code compares the user's email to 'admin'); it still clears the session in the browser.
+- **Demo data inherited from G1**: seeded professor types, assignments and timetable are not realistic (workload shows 200-600%, and the seeded timetable double-books some professors). In the seeders we only changed schedule status values and one printed login; the workload figures and the heatmap are shown as example data, not as results.
 
 # 8. Future work
 
