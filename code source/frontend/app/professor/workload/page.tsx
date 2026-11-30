@@ -83,7 +83,7 @@ export default function ProfessorWorkloadPage() {
               </div>
 
               <Progress
-                value={percentage}
+                value={Math.min(percentage, 100)}
                 className={`h-3 ${percentage >= 100 ? "[&>div]:bg-red-500" : percentage >= 80 ? "[&>div]:bg-amber-500" : ""}`}
               />
 

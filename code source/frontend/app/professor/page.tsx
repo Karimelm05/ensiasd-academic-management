@@ -178,7 +178,11 @@ export default function ProfessorDashboard() {
                   {currentHours}h / {maxHours}h ({percentage}%)
                 </span>
               </div>
-              <Progress aria-label="My Workload" value={percentage} className={percentage >= 80 ? "[&>div]:bg-amber-500" : ""} />
+              <Progress
+                aria-label="My Workload"
+                value={Math.min(percentage, 100)}
+                className={percentage > 100 ? "[&>div]:bg-red-500" : percentage >= 80 ? "[&>div]:bg-amber-500" : ""}
+              />
 
               <div className="grid grid-cols-3 gap-2 sm:gap-4 pt-2">
                 <div className="text-center p-3 rounded-lg bg-muted/60">
@@ -199,9 +203,13 @@ export default function ProfessorDashboard() {
               </div>
 
               {percentage >= 80 && (
-                <div className="flex items-center gap-2 p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-700 text-sm">
+                <div
+                  className={`flex items-center gap-2 p-3 border rounded-lg text-sm ${
+                    percentage > 100 ? "bg-red-50 border-red-200 text-red-700" : "bg-amber-50 border-amber-200 text-amber-700"
+                  }`}
+                >
                   <AlertTriangle className="w-4 h-4" />
-                  You are approaching your weekly hour limit
+                  {percentage > 100 ? "You are over your weekly hour limit" : "You are approaching your weekly hour limit"}
                 </div>
               )}
             </div>

@@ -63,7 +63,6 @@ const professorMenuItems = [
   { icon: Calendar, label: "My Schedule", href: "/professor/schedule" },
   { icon: BookOpen, label: "My Modules", href: "/professor/modules" },
   { icon: Clock, label: "Workload", href: "/professor/workload" },
-  { icon: FileText, label: "Reports", href: "/professor/reports" },
 ]
 
 const studentMenuItems = [

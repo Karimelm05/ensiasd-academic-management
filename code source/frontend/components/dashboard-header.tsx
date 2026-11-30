@@ -1,8 +1,7 @@
 "use client"
 
-import { Bell, Search, Menu } from "lucide-react"
+import { Bell, Menu } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, DropdownMenuLabel } from "@/components/ui/dropdown-menu"
@@ -67,7 +66,7 @@ export function DashboardHeader({
     <>
     <header className="sticky top-0 z-30 bg-background border-b border-border">
       <div className="flex items-center justify-between h-16 px-4 lg:px-6">
-        {/* Left side - Mobile menu & Search */}
+        {/* Left side - Mobile menu */}
         <div className="flex items-center gap-4 flex-1">
           <Button
             variant="ghost"
@@ -78,24 +77,10 @@ export function DashboardHeader({
           >
             <Menu className="w-5 h-5" />
           </Button>
-
-          <div className="relative hidden sm:block flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
-            <Input
-              placeholder="Search..."
-              aria-label="Search"
-              className="pl-9 h-9 w-full bg-muted/60"
-            />
-          </div>
         </div>
 
         {/* Right side - Actions */}
         <div className="flex items-center gap-2 lg:gap-3">
-          {/* Mobile Search */}
-          <Button variant="ghost" size="icon" className="sm:hidden text-muted-foreground" aria-label="Search">
-            <Search className="w-5 h-5" />
-          </Button>
-
           {/* User Profile */}
           {mounted ? (
             <DropdownMenu>
