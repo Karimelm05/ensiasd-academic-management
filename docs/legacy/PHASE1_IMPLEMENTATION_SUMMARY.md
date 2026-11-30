@@ -132,7 +132,7 @@ All routes are prefixed with `/api/v1`
 
 ### 4. Documentation
 
-#### [ADMIN_API_DOCUMENTATION.md](ADMIN_API_DOCUMENTATION.md)
+#### [ADMIN_API_DOCUMENTATION.md](../../code%20source/backend/docs/ADMIN_API_DOCUMENTATION.md)
 Complete API documentation with:
 - All endpoints listed and organized
 - Request/response examples

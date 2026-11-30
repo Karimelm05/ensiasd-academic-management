@@ -221,7 +221,7 @@ After setup, verify the following:
 ## File Locations
 
 - **API Documentation**: `ADMIN_API_DOCUMENTATION.md`
-- **Implementation Summary**: `PHASE1_IMPLEMENTATION_SUMMARY.md`
+- **Implementation Summary**: `docs/legacy/PHASE1_IMPLEMENTATION_SUMMARY.md`
 - **Migration Instructions**: `migration_instructions.py`
 - **Sample Data Seeder**: `seed_admin_data.py`
 - **Test Script**: `test_phase1.py`
@@ -240,7 +240,7 @@ After successful setup:
 
 For detailed API usage, see [ADMIN_API_DOCUMENTATION.md](ADMIN_API_DOCUMENTATION.md)
 
-For implementation details, see [PHASE1_IMPLEMENTATION_SUMMARY.md](PHASE1_IMPLEMENTATION_SUMMARY.md)
+For implementation details, see [PHASE1_IMPLEMENTATION_SUMMARY.md](../../../docs/legacy/PHASE1_IMPLEMENTATION_SUMMARY.md)
 
 ---
 

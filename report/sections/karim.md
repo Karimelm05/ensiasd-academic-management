@@ -36,7 +36,7 @@ The `OPTIONS` rule matters: the `Authorization` header triggers a CORS preflight
 | Role rules (5) | any role can `GET`; student `POST` gives 403; student `GET` under `/admin` gives 403; student on `/professor-dashboard` gives 403; admin `POST` passes |
 | Infrastructure (3) | `OPTIONS` preflight without a token is not 401; `/health` stays open; `AUTH_ENABLED=false` lets requests through |
 
-On `main` (commit `586fefb`, 30 Nov 2026) they all pass with a plain `pytest`, on the in-memory SQLite database of the test configuration. The rules were also checked against the real URL map of the application (126 rules). A manual test in the browser was run on 18 Nov 2026 with the three roles: logged in as admin, professor and student; dashboards load; `POST /majors` returns 400 as admin (authorised, empty body rejected) and 403 as professor and student; no token gives 401. This test predates the changes made on 29 Nov and was not repeated for them.
+On `main` (commit `ffa1b06`, 30 Nov 2026) they all pass with a plain `pytest`, on the in-memory SQLite database of the test configuration. The rules were also checked against the real URL map of the application (127 URL rules; on 30 Nov all 121 protected method and path pairs answered 401 without a token). A manual test in the browser was run on 18 Nov 2026 with the three roles: logged in as admin, professor and student; dashboards load; `POST /majors` returns 400 as admin (authorised, empty body rejected) and 403 as professor and student; no token gives 401. This test predates the changes made on 29 Nov and was not repeated for them.
 
 #### 4.1.2 Frontend client
 
@@ -56,18 +56,18 @@ Unifying the two HTTP clients (an optional task) was not done: they still coexis
 
 #### 4.1.3 Migrations
 
-**Question.** The documented setup (`flask init-db`, `python run.py`) builds the tables with `db.create_all()` and never uses the Alembic migrations, but `flask deploy` runs them. Nobody had shown that the migration chain works.
+**Question.** The documented setup (`flask --app run init-db`, or `python run.py` when the database does not exist yet) builds the tables with `db.create_all()` and never uses the Alembic migrations, but `flask --app run deploy` runs them. Nobody had shown that the migration chain works.
 
-**Method.** We created empty MariaDB 13.0.2 databases and compared three ways of building them (Python 3.12, Flask-Migrate 4.0.5, Alembic 1.13.1). The live run dates from 15 Nov 2026; on 28 Nov 2026 the static facts (head, branchpoints, revision links, the line numbers of the duplicated operations, `run.py`) were re-checked on `main`.
+**Method.** We created empty MariaDB 13.0.2 databases and compared three ways of building them (Python 3.12, Flask-Migrate 4.0.5, Alembic 1.13.1). The live run dates from 15 Nov 2026; on 28 Nov 2026 the static facts (head, branchpoints, revision links, the line numbers of the duplicated operations, `run.py`) were re-checked on `main`. On 30 Nov 2026 the live run was repeated on `main` (commit `6a51813`) with the same errors and schema counts; it showed that `python run.py` creates no tables when the database already exists.
 
-**Result: a negative one.** The chain has a single head, `e3c92af91574`, but phases 4, 5 and 6 of the G1 migrations were each written twice and joined by two merge revisions. **`flask db upgrade` cannot build an empty database.** Every path to the head goes through two revisions, and each fails:
+**Result: a negative one.** The chain has a single head, `e3c92af91574`, but phases 4, 5 and 6 of the G1 migrations were each written twice and joined by two merge revisions. **`flask --app run db upgrade` cannot build an empty database.** Every path to the head goes through two revisions, and each fails:
 
 - `e5g7h019ik4e`: `Duplicate column name 'supervisor_id'` (the column is already created by the initial revision);
 - `cb7e222b9273`: `Table 'scheduling_constraints' already exists` (already created by `d4f6g908hj3d`).
 
 Because DDL is not transactional in MySQL and MariaDB, a failed upgrade also leaves the database half-migrated. The initial revision alone gives 20 tables and 98 columns, so it is not a snapshot of the final models.
 
-**Supported setup.** `flask init-db` builds 22 tables and 205 columns. After `flask db stamp head`, `flask db current` gives `e3c92af91574` and `flask db check` reports "No new upgrade operations detected", so the models and the database agree. The setup to use is therefore `init-db` then `db stamp head`, and `flask deploy` must not be used on a new database. This is written in `docs/MIGRATIONS.md` (branch `fix/migration-heads`, not yet merged into `main` at the time of writing).
+**Supported setup.** `flask --app run init-db` builds 22 tables and 205 columns. After `flask --app run db stamp head`, `flask --app run db current` gives `e3c92af91574` and `flask --app run db check` reports "No new upgrade operations detected", so the models and the database agree. The setup to use is therefore `init-db` then `db stamp head`, and `flask --app run deploy` must not be used on a new database. If the database already exists, `python run.py` creates no tables. This is written in `docs/MIGRATIONS.md`.
 
 **Not done.** We did not fix the G1 migrations: it would mean guarding every operation of the broken revisions or replacing the chain, which changes the G1 history and could not be tested in the time available. `downgrade` was not tested, and only MariaDB was tested, not MySQL 8.
 
@@ -76,5 +76,5 @@ Because DDL is not transactional in MySQL and MariaDB, a failed upgrade also lea
 - **No token revocation.** A token stays valid for 8 hours after logout or after the user is deleted. Logout only clears the token in the browser.
 - **The token is stored in `localStorage`**, so it can be read by any script running in the page after an XSS attack. We accepted this trade-off instead of using an httpOnly cookie.
 - **One token for all browser tabs.** Logging in as a student in a second tab replaces the admin token of the first tab, whose write requests then receive 403.
-- **No ownership check.** A logged-in professor can read `/professor-dashboard/<id>` of another professor, and any logged-in role can read `/users`, `/students` and `/professors`, which includes the hourly cost of professors (password hashes are not returned).
+- **No ownership check.** A logged-in professor can read `/professor-dashboard/<id>/modules` and `/stats` of another professor, and any logged-in role can read `/users`, `/students` and `/professors`, which includes the hourly cost of professors (password hashes are not returned).
 - A frontend served from an origin that is not listed in `CORS_ORIGINS` (by default `http://localhost:3000` and `http://127.0.0.1:3000`) has its CORS preflights refused.
