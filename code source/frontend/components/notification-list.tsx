@@ -35,7 +35,7 @@ export function NotificationList({ notifications, compact = false }: Notificatio
     <Card>
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-lg">Notifications</CardTitle>
+          <CardTitle className="text-base">Notifications</CardTitle>
           <Badge variant="secondary">{notifications.filter((n) => !n.read).length} nouvelles</Badge>
         </div>
       </CardHeader>
