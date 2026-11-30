@@ -3,7 +3,7 @@
 import { Bell, Menu } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, DropdownMenuLabel } from "@/components/ui/dropdown-menu"
 import { useState, useEffect } from "react"
 import { useSidebar } from "@/components/ui/sidebar"
@@ -91,7 +91,6 @@ export function DashboardHeader({
                     <p className="text-xs text-muted-foreground mt-1">{displayRole}</p>
                   </div>
                   <Avatar className="size-9 border border-border">
-                    <AvatarImage src="/avatars/user.jpg" />
                     <AvatarFallback className="bg-muted text-foreground font-medium text-sm">
                       {displayName.split(" ").map(n => n[0]).join("")}
                     </AvatarFallback>
@@ -130,7 +129,6 @@ export function DashboardHeader({
                 <p className="text-xs text-muted-foreground mt-1">{userRole}</p>
               </div>
               <Avatar className="size-9 border border-border">
-                <AvatarImage src="/avatars/user.jpg" />
                 <AvatarFallback className="bg-muted text-foreground font-medium text-sm">
                   {userName.split(" ").map(n => n[0]).join("")}
                 </AvatarFallback>

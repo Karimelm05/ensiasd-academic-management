@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { Analytics } from '@vercel/analytics/next'
 import '@fontsource-variable/plus-jakarta-sans'
 import './globals.css'
 import { Toaster } from '@/components/ui/toaster'
@@ -26,7 +25,6 @@ export default function RootLayout({
       <body className={`font-sans antialiased`}>
         {children}
         <Toaster />
-        <Analytics />
       </body>
     </html>
   )

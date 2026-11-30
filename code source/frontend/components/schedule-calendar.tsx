@@ -269,7 +269,7 @@ export function ScheduleCalendar({ sessions, onSessionClick, editable = false, s
                                   className={`w-full p-3 rounded-lg text-left text-xs transition-all duration-200 hover:scale-[1.02] hover:shadow-xl hover:z-50 ${getSessionTypeColor(session.type)} ${
                                     hasConflict ? "ring-2 ring-warning ring-offset-1 animate-pulse" : ""
                                   } ${
-                                    needsProfessor ? "opacity-80 border-2 border-dashed border-warning" : "shadow-md"
+                                    needsProfessor ? "border-2 border-dashed border-warning" : "shadow-md"
                                   }`}
                                 >
                                   <div className="space-y-1.5">
@@ -294,14 +294,14 @@ export function ScheduleCalendar({ sessions, onSessionClick, editable = false, s
                                       </div>
                                     )}
                                     
-                                    <div className="flex items-center gap-1.5 opacity-95">
+                                    <div className="flex items-center gap-1.5">
                                       <User className={`w-3 h-3 flex-shrink-0 ${needsProfessor ? 'animate-pulse' : ''}`} />
                                       <span className={`truncate ${needsProfessor ? 'italic font-semibold' : ''}`}>
                                         {needsProfessor ? '⚠️ ' : ''}{session.professorName}
                                       </span>
                                     </div>
                                     
-                                    <div className="flex items-center gap-1.5 opacity-90">
+                                    <div className="flex items-center gap-1.5">
                                       <MapPin className="w-3 h-3 flex-shrink-0" />
                                       <span className="truncate">{session.roomName}</span>
                                     </div>

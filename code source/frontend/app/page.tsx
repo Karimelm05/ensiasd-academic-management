@@ -209,7 +209,7 @@ export default function LoginPage() {
         </Card>
 
         <p className="text-center text-sm text-muted-foreground mt-6">
-          © 2024 University Name. All rights reserved.
+          © 2026 Tempus · ENSIASD. All rights reserved.
         </p>
       </div>
     </main>

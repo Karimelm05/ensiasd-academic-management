@@ -179,21 +179,21 @@ export function ConflictsManager({ generationId, onBack, onConflictsResolved }: 
   return (
     <>
       <Card className="border-2">
-        <CardHeader className="bg-gradient-to-r from-orange-50 to-red-50 dark:from-orange-950/20 dark:to-red-950/20">
+        <CardHeader className="bg-warning/20">
           <div className="flex items-center justify-between">
             <div>
               <CardTitle className="text-2xl flex items-center gap-2">
-                <AlertTriangle className="w-6 h-6 text-orange-500" />
+                <AlertTriangle className="w-6 h-6 text-warning" />
                 Conflict Resolution Center
               </CardTitle>
               <CardDescription className="mt-2 text-base">
                 {conflicts.length === 0 ? (
-                  <span className="text-green-600 font-medium flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4" />
+                  <span className="text-foreground font-medium flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-success" />
                     No conflicts detected • Timetable is optimized
                   </span>
                 ) : (
-                  <span className="text-orange-600 font-medium">
+                  <span className="text-foreground font-medium">
                     {conflicts.length} conflict{conflicts.length > 1 ? 's' : ''} detected • AI-powered resolution available
                   </span>
                 )}
@@ -204,7 +204,7 @@ export function ConflictsManager({ generationId, onBack, onConflictsResolved }: 
                 <Button 
                   onClick={handleAutoResolveAll}
                   disabled={resolving}
-                  className="gap-2 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700"
+                  className="gap-2"
                 >
                   {resolving ? (
                     <>
@@ -231,10 +231,10 @@ export function ConflictsManager({ generationId, onBack, onConflictsResolved }: 
           {conflicts.length === 0 ? (
             <div className="text-center py-16">
               <div className="relative inline-block">
-                <Shield className="w-24 h-24 mx-auto mb-6 text-green-500" />
-                <CheckCircle2 className="w-12 h-12 absolute -bottom-2 -right-2 text-green-600 bg-white dark:bg-gray-900 rounded-full" />
+                <Shield className="w-24 h-24 mx-auto mb-6 text-success" />
+                <CheckCircle2 className="w-12 h-12 absolute -bottom-2 -right-2 text-success bg-card rounded-full" />
               </div>
-              <h3 className="text-2xl font-bold mb-3 text-green-600">Perfect! No Conflicts Detected</h3>
+              <h3 className="text-2xl font-bold mb-3 text-foreground">Perfect! No Conflicts Detected</h3>
               <p className="text-muted-foreground text-lg">
                 Your timetable is fully optimized with zero scheduling conflicts.
               </p>
@@ -247,12 +247,12 @@ export function ConflictsManager({ generationId, onBack, onConflictsResolved }: 
               {conflicts.map((conflict) => {
                 const Icon = getConflictIcon(conflict.conflict_type)
                 return (
-                  <Card key={conflict.id} className="border-l-4 border-l-orange-500 shadow-md hover:shadow-lg transition-shadow">
+                  <Card key={conflict.id} className="border-l-4 border-l-warning shadow-md hover:shadow-lg transition-shadow">
                     <CardHeader className="pb-4">
                       <div className="flex items-start justify-between">
                         <div className="flex items-start gap-3">
-                          <div className="p-2 bg-orange-100 dark:bg-orange-900/20 rounded-lg">
-                            <Icon className="w-5 h-5 text-orange-600" />
+                          <div className="p-2 bg-warning/20 rounded-lg">
+                            <Icon className="w-5 h-5 text-foreground" />
                           </div>
                           <div>
                             <CardTitle className="text-lg flex items-center gap-2">
@@ -272,8 +272,8 @@ export function ConflictsManager({ generationId, onBack, onConflictsResolved }: 
                     <CardContent className="space-y-4">
                       {/* Conflicting Sessions */}
                       <div className="grid md:grid-cols-2 gap-4">
-                        <div className="p-4 bg-red-50 dark:bg-red-950/20 rounded-lg border border-red-200 dark:border-red-800">
-                          <p className="text-sm font-semibold text-red-600 dark:text-red-400 mb-2">Session 1</p>
+                        <div className="p-4 bg-warning/10 rounded-lg border border-warning">
+                          <p className="text-sm font-semibold text-foreground mb-2">Session 1</p>
                           <div className="space-y-1 text-sm">
                             <div className="flex items-center gap-2">
                               <Calendar className="w-4 h-4 text-muted-foreground" />
@@ -295,8 +295,8 @@ export function ConflictsManager({ generationId, onBack, onConflictsResolved }: 
                           </div>
                         </div>
 
-                        <div className="p-4 bg-red-50 dark:bg-red-950/20 rounded-lg border border-red-200 dark:border-red-800">
-                          <p className="text-sm font-semibold text-red-600 dark:text-red-400 mb-2">Session 2 (Conflicting)</p>
+                        <div className="p-4 bg-warning/10 rounded-lg border border-warning">
+                          <p className="text-sm font-semibold text-foreground mb-2">Session 2 (Conflicting)</p>
                           <div className="space-y-1 text-sm">
                             <div className="flex items-center gap-2">
                               <Calendar className="w-4 h-4 text-muted-foreground" />
@@ -321,8 +321,8 @@ export function ConflictsManager({ generationId, onBack, onConflictsResolved }: 
 
                       {/* Resolution Suggestions */}
                       {conflict.suggested_resolutions && conflict.suggested_resolutions.length > 0 && (
-                        <div className="p-4 bg-blue-50 dark:bg-blue-950/20 rounded-lg border border-blue-200 dark:border-blue-800">
-                          <p className="text-sm font-semibold text-blue-600 dark:text-blue-400 mb-3 flex items-center gap-2">
+                        <div className="p-4 bg-muted/50 rounded-lg border">
+                          <p className="text-sm font-semibold text-primary mb-3 flex items-center gap-2">
                             <Sparkles className="w-4 h-4" />
                             AI-Powered Resolution Suggestions
                           </p>
@@ -335,8 +335,8 @@ export function ConflictsManager({ generationId, onBack, onConflictsResolved }: 
                                 onClick={() => handleResolveConflict(conflict, suggestion)}
                               >
                                 <div className="flex items-center gap-3 w-full">
-                                  <div className="p-1.5 bg-blue-100 dark:bg-blue-900/30 rounded">
-                                    <Zap className="w-4 h-4 text-blue-600" />
+                                  <div className="p-1.5 bg-primary/10 rounded">
+                                    <Zap className="w-4 h-4 text-primary" />
                                   </div>
                                   <span className="flex-1 text-sm">{suggestion.description}</span>
                                   <ChevronRight className="w-4 h-4" />
