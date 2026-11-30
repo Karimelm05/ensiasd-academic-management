@@ -16,3 +16,4 @@ The original project was written by the G1 team. This file lists only OUR change
 | 10 | Report sections | sections on validation, conflict resolution and analytics (`report/sections/mostafa.md`) | the report must explain what changed and why | Mostafa, Karim | #5 |
 | 11 | Project report | report in English with audit, results, limitations and future work, and its PDF (`report/`) | the changes must be documented | Karim | #15 |
 | 12 | Seed fix | the schedule seeder writes only statuses the model allows; all 12 seed steps run on MariaDB; the printed student login is a seeded account | `seed_all` crashed at step 6 (MariaDB error 1265, data truncated for `status`); the printed student login answered 401 | Karim | #14 |
+| 13 | Migrations verified | upgrade tested on an empty MariaDB database, the two broken revisions identified, working setup documented (`docs/MIGRATIONS.md`) | nobody had proved the chain works: `db upgrade` fails on an empty database | Karim | #16 |
