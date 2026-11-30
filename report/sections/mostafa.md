@@ -98,7 +98,7 @@ $$score = 100 \times \left(1 - (w_1 \min(G, 1) + w_2 W)\right)$$
 
 On the synthetic data of the tests, $G = 0.26$ and $W = 0.20$ (rounded) give a score of 76.3.
 
-**Heatmap.** `scripts/make_heatmap.py` draws the occupancy matrix of the real database; it writes nothing if no scheduled session has a room. The first figure is **synthetic example data**, not a measured timetable. The second is the real output of the script on the seeded MariaDB demo database, which holds **example data**: 11 rooms and only two time slots.
+**Heatmap.** `scripts/make_heatmap.py` draws the occupancy matrix of the application database; it writes nothing if no scheduled session has a room. Both figures show **example data**, not results. The first is **synthetic**. The second is the output of the script on the seeded MariaDB demo database: 11 rooms and only two time slots.
 
 ![Room occupancy heatmap, synthetic example data](../../presentations/assets/occupancy_heatmap.png){width=85%}
 

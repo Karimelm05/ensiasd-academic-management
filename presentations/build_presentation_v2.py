@@ -398,7 +398,7 @@ def _analytique_slide(prs: Presentation) -> None:
         "Score = 100 × (1 − (0.6·min(G,1) + 0.4·W)).",
         "  - G = gap hours / session hours (gaps ≥ 1 h, lunch excluded).",
         "  - W = mean unused room capacity in lectures.",
-        "Heatmap from real data: scripts/make_heatmap.py.",
+        "scripts/make_heatmap.py draws the heatmap from the database.",
     ], Inches(0.55), Inches(1.55), Inches(6.3), Inches(4.6), size=14)
 
     if HEATMAP.exists():
@@ -534,6 +534,12 @@ def _conclusion_slide(prs: Presentation) -> None:
                   align=PP_ALIGN.CENTER)
         x += Inches(3.0)
 
+    _add_bullets(slide, [
+        "Limitation. Demo data inherited from G1: seeded professor types, assignments and timetable are "
+        "not realistic (workload shows 200-600%, and the seeded timetable double-books some professors). "
+        "In the seeders we only changed schedule status values and one printed login; the workload figures "
+        "and the heatmap are shown as example data, not as results.",
+    ], Inches(0.65), Inches(5.35), Inches(6.1), Inches(0.9), size=11, color=MUTED, space_after=0)
     _add_text(slide, "Thank you. Questions?", Inches(6.95), Inches(5.55), Inches(5.8), Inches(0.5),
               size=26, bold=True, color=NAVY)
     _add_text(slide, "Based on the G1 team's project (tag v1-g1-original).",
