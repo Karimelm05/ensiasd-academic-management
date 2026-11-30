@@ -390,7 +390,7 @@ def seed_data():
         print("\nLogin Credentials:")
         print(f"  Admin: admin@university.edu / admin123")
         print(f"  Professor: john.smith@university.edu / prof123")
-        print(f"  Student: student1@university.edu / student123")
+        print(f"  Student: alice.johnson@student.edu / student123")
         print("="*60)
 
 

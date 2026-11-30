@@ -2,6 +2,7 @@ from flask import jsonify, request
 from app.utils.request_helpers import parse_request_json
 from werkzeug.security import generate_password_hash
 from app import db
+from app.utils.validators import ValidationError, validate_email, validate_positive_int
 from app.models import (
     Student,
     User,
@@ -215,6 +216,8 @@ def create_student():
                 data['major_id'] = first_major.id
             else:
                 return jsonify({'error': 'No major exists; create one first'}), 400
+        else:
+            data['major_id'] = validate_positive_int(data['major_id'], 'major_id')
         
         # Generate email if missing
         if not data.get('email'):
@@ -222,6 +225,8 @@ def create_student():
             last = data.get('last_name', '').lower().replace(' ', '')
             import time
             data['email'] = f"{first}.{last}{int(time.time() * 1000) % 10000}@university.edu"
+        else:
+            data['email'] = validate_email(data['email'])
         
         # Check if email already exists
         existing_user = User.query.filter_by(email=data['email']).first()
@@ -349,6 +354,9 @@ def create_student():
             'email_preview': email_info
         }), 201
         
+    except ValidationError as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 400
     except Exception as e:
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
@@ -465,6 +473,10 @@ def bulk_create_students():
                     student_data['first_name'] = parts[0]
                     student_data['last_name'] = ' '.join(parts[1:]) if len(parts) > 1 else ''
                 
+                # Same rules as single creation; the per-row except reports the error
+                student_data['email'] = validate_email(student_data['email'])
+                major_id = validate_positive_int(student_data['major_id'], 'major_id')
+
                 # Check if email already exists
                 existing_user = User.query.filter_by(
                     email=student_data['email']
@@ -474,16 +486,6 @@ def bulk_create_students():
                         'row': idx,
                         'email': student_data['email'],
                         'error': 'Email already exists'
-                    })
-                    continue
-                
-                # Convert major_id to int
-                try:
-                    major_id = int(student_data['major_id'])
-                except ValueError:
-                    errors.append({
-                        'row': idx,
-                        'error': 'Invalid major_id'
                     })
                     continue
                 
@@ -695,6 +697,7 @@ def update_student(student_id):
                 user.name = f"{parts[0]} {data['last_name']}"
         
         if 'email' in data:
+            data['email'] = validate_email(data['email'])
             # Check if new email already exists
             existing = User.query.filter_by(email=data['email']).first()
             if existing and existing.id != student.user_id:
@@ -712,6 +715,7 @@ def update_student(student_id):
             student.student_number = data['student_number']
         
         if 'major_id' in data:
+            data['major_id'] = validate_positive_int(data['major_id'], 'major_id')
             # Verify new major exists
             major = Major.query.get(data['major_id'])
             if not major:
@@ -754,6 +758,9 @@ def update_student(student_id):
             }
         }), 200
         
+    except ValidationError as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 400
     except Exception as e:
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
