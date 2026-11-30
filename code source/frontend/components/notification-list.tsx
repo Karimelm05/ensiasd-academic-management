@@ -23,10 +23,10 @@ export function NotificationList({ notifications, compact = false }: Notificatio
 
   const getIconStyle = (type: Notification["type"]) => {
     const styles = {
-      info: "text-blue-600",
-      warning: "text-amber-600",
+      info: "text-primary",
+      warning: "text-warning",
       error: "text-red-600",
-      success: "text-emerald-600",
+      success: "text-success",
     }
     return styles[type]
   }

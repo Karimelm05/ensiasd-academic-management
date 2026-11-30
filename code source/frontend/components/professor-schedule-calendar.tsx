@@ -132,7 +132,7 @@ export function ProfessorScheduleCalendar({ sessions }: ProfessorScheduleCalenda
   return (
     <>
       <Card className="border-2">
-        <CardHeader className="pb-4 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950/20 dark:to-purple-950/20">
+        <CardHeader className="pb-4">
           <div className="flex items-center justify-between">
             <CardTitle className="text-xl font-bold">Weekly Schedule</CardTitle>
             <div className="flex items-center gap-2">
@@ -200,16 +200,16 @@ export function ProfessorScheduleCalendar({ sessions }: ProfessorScheduleCalenda
                                 )}`}
                               >
                                 <div className="flex items-start justify-between gap-1 mb-1">
-                                  <span className="font-semibold text-white text-xs leading-tight line-clamp-2">
+                                  <span className="font-semibold text-xs leading-tight line-clamp-2">
                                     {session.moduleName}
                                   </span>
                                   <Badge
-                                    className={`${getSessionTypeBadgeColor(session.type)} text-[10px] px-1 py-0 h-4 shrink-0`}
+                                    className={`bg-card text-foreground text-[10px] px-1 py-0 h-4 shrink-0`}
                                   >
                                     {formatSessionType(session.type)}
                                   </Badge>
                                 </div>
-                                <div className="space-y-0.5 text-[10px] text-white">
+                                <div className="space-y-0.5 text-[10px]">
                                   <div className="flex items-center gap-1">
                                     <MapPin className="w-3 h-3 shrink-0" />
                                     <span className="truncate">{session.roomName}</span>

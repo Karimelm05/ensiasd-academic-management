@@ -96,7 +96,7 @@ export default function AdminDashboard() {
     return {
       id: schedule.id,
       icon: Calendar,
-      iconColor: schedule.session_type === 'cours' ? "text-blue-600" : schedule.session_type === 'td' ? "text-purple-600" : "text-amber-600",
+      iconColor: schedule.session_type === 'cours' ? "text-primary" : schedule.session_type === 'td' ? "text-success" : "text-chart-5",
       title: `${sessionTypeLabel}: ${schedule.module_name || 'Module'} - ${schedule.room_name || 'Room TBA'}`,
       subtitle: `${schedule.professor_name || 'TBA'} • ${schedule.date}`,
       time: schedule.start_time || 'TBA'
@@ -126,7 +126,7 @@ export default function AdminDashboard() {
   ]
 
   const alertDot = (type: string) =>
-    type === "error" ? "bg-red-500" : type === "warning" ? "bg-amber-500" : "bg-blue-500"
+    type === "error" ? "bg-red-500" : type === "warning" ? "bg-warning" : "bg-primary"
 
   return (
     <div className="min-h-screen bg-background">
@@ -192,7 +192,7 @@ export default function AdminDashboard() {
               subtitle="Scheduling conflicts"
               icon={AlertTriangle}
               variant="warning"
-              className="h-full border-amber-300 bg-amber-50 transition-colors group-hover:border-amber-500"
+              className="h-full border-warning bg-warning text-warning-foreground [&_p]:text-warning-foreground transition-colors group-hover:border-foreground"
             />
           </Link>
         </div>
@@ -320,11 +320,7 @@ export default function AdminDashboard() {
                         <div className="flex items-center justify-between">
                           <div className="flex-1">
                             <div className="flex items-center gap-2 mb-1">
-                              <Badge variant="outline" className={
-                                schedule.session_type === 'cours' ? 'border-blue-500 text-blue-600' :
-                                schedule.session_type === 'td' ? 'border-purple-500 text-purple-600' :
-                                'border-amber-500 text-amber-600'
-                              }>
+                              <Badge className={getSessionTypeBadgeColor(schedule.session_type as any)}>
                                 {formatSessionType(schedule.session_type as any)}
                               </Badge>
                               <span className="font-medium text-sm">{schedule.module_name}</span>

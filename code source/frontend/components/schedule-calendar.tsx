@@ -151,23 +151,23 @@ export function ScheduleCalendar({ sessions, onSessionClick, editable = false, s
 
           {/* Statistics Bar */}
           <div className="grid grid-cols-5 gap-3 mb-4">
-            <div className="bg-white dark:bg-gray-900 p-3 rounded-lg border">
+            <div className="bg-card p-3 rounded-lg border">
               <div className="text-2xl font-semibold tabular-nums">{stats.total}</div>
               <div className="text-xs text-muted-foreground">Total Sessions</div>
             </div>
-            <div className="bg-white dark:bg-gray-900 p-3 rounded-lg border">
+            <div className="bg-card p-3 rounded-lg border">
               <div className="text-2xl font-semibold tabular-nums">{stats.byType.cours || 0}</div>
               <div className="text-xs text-muted-foreground">Lectures</div>
             </div>
-            <div className="bg-white dark:bg-gray-900 p-3 rounded-lg border">
+            <div className="bg-card p-3 rounded-lg border">
               <div className="text-2xl font-semibold tabular-nums">{stats.byType.td || 0}</div>
               <div className="text-xs text-muted-foreground">Tutorials</div>
             </div>
-            <div className="bg-white dark:bg-gray-900 p-3 rounded-lg border">
+            <div className="bg-card p-3 rounded-lg border">
               <div className="text-2xl font-semibold tabular-nums">{stats.byType.tp || 0}</div>
               <div className="text-xs text-muted-foreground">Labs</div>
             </div>
-            <div className="bg-white dark:bg-gray-900 p-3 rounded-lg border">
+            <div className="bg-card p-3 rounded-lg border">
               <div className="text-2xl font-semibold tabular-nums">{stats.professors}</div>
               <div className="text-xs text-muted-foreground">Professors</div>
             </div>
@@ -224,7 +224,7 @@ export function ScheduleCalendar({ sessions, onSessionClick, editable = false, s
 
               {/* Time slots */}
               {timeSlots.map((timeSlot, timeIdx) => (
-                <div key={timeSlot.label} className="grid grid-cols-[120px_repeat(6,1fr)] border-b min-h-[120px] hover:bg-gray-50/50 dark:hover:bg-gray-900/20 transition-colors">
+                <div key={timeSlot.label} className="grid grid-cols-[120px_repeat(6,1fr)] border-b min-h-[120px] hover:bg-muted/50 transition-colors">
                   <div className="p-3 text-sm font-semibold text-muted-foreground border-r flex flex-col items-start justify-center">
                     <div className="text-base">{timeSlot.label}</div>
                     <div className="text-xs opacity-70">{timeSlot.end}</div>
@@ -267,41 +267,41 @@ export function ScheduleCalendar({ sessions, onSessionClick, editable = false, s
                                   key={session.id}
                                   onClick={() => handleSessionClick(session)}
                                   className={`w-full p-3 rounded-lg text-left text-xs transition-all duration-200 hover:scale-[1.02] hover:shadow-xl hover:z-50 ${getSessionTypeColor(session.type)} ${
-                                    hasConflict ? "ring-2 ring-red-500 ring-offset-1 animate-pulse" : ""
+                                    hasConflict ? "ring-2 ring-warning ring-offset-1 animate-pulse" : ""
                                   } ${
-                                    needsProfessor ? "opacity-80 border-2 border-dashed border-yellow-300" : "shadow-md"
+                                    needsProfessor ? "border-2 border-dashed border-warning" : "shadow-md"
                                   }`}
                                 >
                                   <div className="space-y-1.5">
                                     <div className="flex items-start justify-between gap-2">
-                                      <div className="font-bold text-white leading-tight flex-1">
+                                      <div className="font-bold leading-tight flex-1">
                                         {session.moduleName}
                                       </div>
-                                      <Badge variant="secondary" className="text-[9px] px-1.5 py-0.5 h-4 bg-white/30 shrink-0">
+                                      <Badge variant="secondary" className="text-[9px] px-1.5 py-0.5 h-4 bg-card text-foreground shrink-0">
                                         {formatSessionType(session.type)}
                                       </Badge>
                                     </div>
                                     
                                     {isTPGroup && (
-                                      <div className="bg-white/20 text-white text-[9px] px-2 py-1 rounded font-semibold">
+                                      <div className="bg-card text-foreground text-[9px] px-2 py-1 rounded font-semibold">
                                         {session.groupName}
                                       </div>
                                     )}
                                     
                                     {showConflicts && hasConflict && (
-                                      <div className="bg-red-500/90 text-white text-[9px] px-2 py-1 rounded font-bold">
+                                      <div className="bg-warning text-warning-foreground text-[9px] px-2 py-1 rounded font-bold">
                                         ⚠️ CONFLICT
                                       </div>
                                     )}
                                     
-                                    <div className="flex items-center gap-1.5 opacity-95 text-white/90">
+                                    <div className="flex items-center gap-1.5">
                                       <User className={`w-3 h-3 flex-shrink-0 ${needsProfessor ? 'animate-pulse' : ''}`} />
                                       <span className={`truncate ${needsProfessor ? 'italic font-semibold' : ''}`}>
                                         {needsProfessor ? '⚠️ ' : ''}{session.professorName}
                                       </span>
                                     </div>
                                     
-                                    <div className="flex items-center gap-1.5 opacity-90 text-white/85">
+                                    <div className="flex items-center gap-1.5">
                                       <MapPin className="w-3 h-3 flex-shrink-0" />
                                       <span className="truncate">{session.roomName}</span>
                                     </div>
@@ -320,7 +320,7 @@ export function ScheduleCalendar({ sessions, onSessionClick, editable = false, s
           </div>
           
           {filteredSessions.length === 0 && (
-            <div className="text-center py-12 text-muted-foreground bg-gray-50/50 dark:bg-gray-900/20">
+            <div className="text-center py-12 text-muted-foreground bg-muted/50">
               <BookOpen className="w-12 h-12 mx-auto mb-4 opacity-30" />
               <p className="font-medium">No sessions to show</p>
               <p className="text-sm mt-1">Try another filter or week</p>
@@ -344,7 +344,7 @@ export function ScheduleCalendar({ sessions, onSessionClick, editable = false, s
           {selectedSession && (
             <div className="space-y-4">
               {selectedSession.status === "conflict" && (
-                <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm flex items-start gap-2">
+                <div className="p-3 bg-warning/20 border border-warning rounded-lg text-foreground text-sm flex items-start gap-2">
                   <span className="text-lg">⚠️</span>
                   <div>
                     <div className="font-semibold">Conflict detected</div>
@@ -354,7 +354,7 @@ export function ScheduleCalendar({ sessions, onSessionClick, editable = false, s
               )}
               
               {(selectedSession.professorName?.includes('TBD') || selectedSession.professorName?.includes('affecter')) && (
-                <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg text-yellow-800 text-sm flex items-start gap-2">
+                <div className="p-3 bg-warning/20 border border-warning rounded-lg text-foreground text-sm flex items-start gap-2">
                   <span className="text-lg">⚡</span>
                   <div>
                     <div className="font-semibold">No professor assigned</div>
@@ -366,13 +366,13 @@ export function ScheduleCalendar({ sessions, onSessionClick, editable = false, s
               <div className="grid grid-cols-1 gap-3">
                 <div className={`flex items-start gap-3 p-3 rounded-lg border ${
                   (selectedSession.professorName?.includes('TBD') || selectedSession.professorName?.includes('affecter'))
-                    ? 'bg-yellow-50 dark:bg-yellow-950/20 border-yellow-200 dark:border-yellow-800'
-                    : 'bg-blue-50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-800'
+                    ? 'bg-warning/20 border-warning'
+                    : 'bg-muted/50'
                 }`}>
                   <User className={`w-5 h-5 mt-0.5 flex-shrink-0 ${
                     (selectedSession.professorName?.includes('TBD') || selectedSession.professorName?.includes('affecter'))
-                      ? 'text-yellow-600'
-                      : 'text-blue-600'
+                      ? 'text-foreground'
+                      : 'text-muted-foreground'
                   }`} />
                   <div className="flex-1">
                     <div className="text-xs text-muted-foreground">Professor</div>
@@ -380,16 +380,16 @@ export function ScheduleCalendar({ sessions, onSessionClick, editable = false, s
                   </div>
                 </div>
                 
-                <div className="flex items-start gap-3 p-3 bg-purple-50 dark:bg-purple-950/20 rounded-lg border border-purple-200 dark:border-purple-800">
-                  <MapPin className="w-5 h-5 text-purple-600 mt-0.5 flex-shrink-0" />
+                <div className="flex items-start gap-3 p-3 bg-muted/50 rounded-lg border">
+                  <MapPin className="w-5 h-5 text-muted-foreground mt-0.5 flex-shrink-0" />
                   <div className="flex-1">
                     <div className="text-xs text-muted-foreground">Room</div>
                     <div className="font-medium">{selectedSession.roomName}</div>
                   </div>
                 </div>
                 
-                <div className="flex items-start gap-3 p-3 bg-green-50 dark:bg-green-950/20 rounded-lg border border-green-200 dark:border-green-800">
-                  <Clock className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" />
+                <div className="flex items-start gap-3 p-3 bg-muted/50 rounded-lg border">
+                  <Clock className="w-5 h-5 text-muted-foreground mt-0.5 flex-shrink-0" />
                   <div className="flex-1">
                     <div className="text-xs text-muted-foreground">Time</div>
                     <div className="font-medium">
@@ -406,8 +406,8 @@ export function ScheduleCalendar({ sessions, onSessionClick, editable = false, s
                   </div>
                 </div>
                 
-                <div className="flex items-start gap-3 p-3 bg-orange-50 dark:bg-orange-950/20 rounded-lg border border-orange-200 dark:border-orange-800">
-                  <BookOpen className="w-5 h-5 text-orange-600 mt-0.5 flex-shrink-0" />
+                <div className="flex items-start gap-3 p-3 bg-muted/50 rounded-lg border">
+                  <BookOpen className="w-5 h-5 text-muted-foreground mt-0.5 flex-shrink-0" />
                   <div className="flex-1">
                     <div className="text-xs text-muted-foreground">Group</div>
                     <div className="font-medium">{selectedSession.groupName}</div>

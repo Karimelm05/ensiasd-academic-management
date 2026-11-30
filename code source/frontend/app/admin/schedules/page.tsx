@@ -402,23 +402,23 @@ export default function TimetablePage() {
   const getStatusBadge = (status: string) => {
     const configs: any = {
       completed: { 
-        className: "bg-gradient-to-r from-green-500 to-emerald-500 text-white border-0", 
+        className: "bg-success text-success-foreground border-0", 
         icon: <CheckCircle2 className="w-3 h-3 mr-1" /> 
       },
       failed: { 
-        className: "bg-gradient-to-r from-red-500 to-rose-500 text-white border-0", 
+        className: "bg-destructive text-white border-0", 
         icon: <XCircle className="w-3 h-3 mr-1" /> 
       },
       processing: { 
-        className: "bg-gradient-to-r from-blue-500 to-cyan-500 text-white border-0", 
+        className: "bg-primary text-primary-foreground border-0", 
         icon: <Loader2 className="w-3 h-3 mr-1 animate-spin" /> 
       },
       queued: { 
-        className: "bg-gradient-to-r from-yellow-500 to-amber-500 text-white border-0", 
+        className: "bg-warning text-warning-foreground border-0", 
         icon: <Clock className="w-3 h-3 mr-1" /> 
       },
       cancelled: { 
-        className: "bg-gray-400 text-white border-0", 
+        className: "bg-muted text-foreground border-0", 
         icon: <XCircle className="w-3 h-3 mr-1" /> 
       }
     }
@@ -434,8 +434,8 @@ export default function TimetablePage() {
   const getSeverityBadge = (severity: string) => {
     const colors: any = {
       high: "bg-red-100 text-red-800 border-red-200",
-      medium: "bg-yellow-100 text-yellow-800 border-yellow-200",
-      low: "bg-blue-100 text-blue-800 border-blue-200"
+      medium: "bg-warning/20 text-foreground border-warning",
+      low: "bg-primary/10 text-primary border-primary/30"
     }
     return <Badge variant="outline" className={colors[severity]}>{severity}</Badge>
   }
@@ -484,46 +484,46 @@ export default function TimetablePage() {
 
         {/* Enhanced Stats Dashboard */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Card className="border-0 shadow-lg bg-gradient-to-br from-purple-500 to-indigo-600 text-white overflow-hidden card-hover">
+          <Card className="border bg-card overflow-hidden card-hover">
             <CardContent className="p-6">
               <div className="flex items-start justify-between">
                 <div>
                   <div className="text-3xl font-bold mb-1">{stats.total}</div>
-                  <div className="text-sm text-purple-100">Total Generations</div>
-                  <div className="text-xs text-purple-200 mt-2">All time</div>
+                  <div className="text-sm text-muted-foreground">Total Generations</div>
+                  <div className="text-xs text-muted-foreground mt-2">All time</div>
                 </div>
-                <div className="p-3 rounded-xl bg-white/20 backdrop-blur-sm">
+                <div className="p-3 rounded-xl bg-muted">
                   <Sparkles className="w-6 h-6" />
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-0 shadow-lg bg-gradient-to-br from-green-500 to-emerald-600 text-white overflow-hidden card-hover">
+          <Card className="border bg-card overflow-hidden card-hover">
             <CardContent className="p-6">
               <div className="flex items-start justify-between">
                 <div>
                   <div className="text-3xl font-bold mb-1">{stats.completed}</div>
-                  <div className="text-sm text-green-100">Completed</div>
-                  <div className="text-xs text-green-200 mt-2 flex items-center gap-1">
+                  <div className="text-sm text-muted-foreground">Completed</div>
+                  <div className="text-xs text-muted-foreground mt-2 flex items-center gap-1">
                     <TrendingUp className="w-3 h-3" />
                     {stats.avgSuccessRate.toFixed(1)}% avg success
                   </div>
                 </div>
-                <div className="p-3 rounded-xl bg-white/20 backdrop-blur-sm">
+                <div className="p-3 rounded-xl bg-muted">
                   <CheckCircle2 className="w-6 h-6" />
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-0 shadow-lg bg-gradient-to-br from-blue-500 to-cyan-600 text-white overflow-hidden card-hover">
+          <Card className="border bg-card overflow-hidden card-hover">
             <CardContent className="p-6">
               <div className="flex items-start justify-between">
                 <div>
                   <div className="text-3xl font-bold mb-1">{stats.inProgress}</div>
-                  <div className="text-sm text-blue-100">In Progress</div>
-                  <div className="text-xs text-blue-200 mt-2 flex items-center gap-1">
+                  <div className="text-sm text-muted-foreground">In Progress</div>
+                  <div className="text-xs text-muted-foreground mt-2 flex items-center gap-1">
                     {stats.inProgress > 0 ? (
                       <>
                         <Activity className="w-3 h-3 animate-pulse" />
@@ -534,7 +534,7 @@ export default function TimetablePage() {
                     )}
                   </div>
                 </div>
-                <div className="p-3 rounded-xl bg-white/20 backdrop-blur-sm">
+                <div className="p-3 rounded-xl bg-muted">
                   {stats.inProgress > 0 ? (
                     <Loader2 className="w-6 h-6 animate-spin" />
                   ) : (
@@ -545,15 +545,15 @@ export default function TimetablePage() {
             </CardContent>
           </Card>
 
-          <Card className="border-0 shadow-lg bg-gradient-to-br from-orange-500 to-red-600 text-white overflow-hidden card-hover">
+          <Card className="border border-warning bg-warning text-warning-foreground overflow-hidden card-hover">
             <CardContent className="p-6">
               <div className="flex items-start justify-between">
                 <div>
                   <div className="text-3xl font-bold mb-1">{stats.totalConflicts}</div>
-                  <div className="text-sm text-orange-100">Total Conflicts</div>
-                  <div className="text-xs text-orange-200 mt-2">Detected issues</div>
+                  <div className="text-sm">Total Conflicts</div>
+                  <div className="text-xs mt-2">Detected issues</div>
                 </div>
-                <div className="p-3 rounded-xl bg-white/20 backdrop-blur-sm">
+                <div className="p-3 rounded-xl bg-card/40">
                   <AlertTriangle className="w-6 h-6" />
                 </div>
               </div>
@@ -918,12 +918,12 @@ export default function TimetablePage() {
                                 </Badge>
                               ) : (
                                 <div className="flex flex-col items-center gap-1">
-                                  <Badge className="bg-green-100 text-green-700 gap-1">
+                                  <Badge className="bg-success text-success-foreground gap-1">
                                     <CheckCircle2 className="w-3 h-3" />
                                     0
                                   </Badge>
                                   {gen.algorithm_choice === 'or_tools' && (
-                                    <span className="text-xs text-green-600">Constraint-based</span>
+                                    <span className="text-xs text-muted-foreground">Constraint-based</span>
                                   )}
                                 </div>
                               )}
@@ -935,7 +935,7 @@ export default function TimetablePage() {
                                   variant="ghost"
                                   size="sm"
                                   onClick={() => handleViewSchedules(gen)}
-                                  className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                                  className="text-primary hover:text-primary hover:bg-primary/10"
                                   title="View Schedules"
                                 >
                                   <Eye className="h-4 w-4" />
@@ -944,7 +944,7 @@ export default function TimetablePage() {
                                   variant="ghost"
                                   size="sm"
                                   onClick={() => handleViewCalendar(gen)}
-                                  className="text-purple-600 hover:text-purple-700 hover:bg-purple-50"
+                                  className="text-primary hover:text-primary hover:bg-primary/10"
                                   title="View Calendar"
                                 >
                                   <Calendar className="h-4 w-4" />
@@ -954,7 +954,7 @@ export default function TimetablePage() {
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => handlePublish(gen.generation_id)}
-                                    className="text-green-600 hover:text-green-700 hover:bg-green-50"
+                                    className="text-foreground hover:text-foreground hover:bg-success/15"
                                     title="Publish Timetable"
                                   >
                                     <CheckCircle2 className="h-4 w-4" />
@@ -983,10 +983,10 @@ export default function TimetablePage() {
 
           <TabsContent value="schedules" className="space-y-4">
             {selectedGeneration && selectedGeneration.unresolved_conflicts === 0 && selectedGeneration.algorithm_choice === 'or_tools' && (
-              <Alert className="bg-gradient-to-r from-green-50 to-emerald-50 border-green-200">
-                <CheckCircle2 className="h-5 w-5 text-green-600" />
-                <AlertTitle className="text-green-800 font-semibold">Perfect Timetable Generated!</AlertTitle>
-                <AlertDescription className="text-green-700">
+              <Alert className="bg-success/10 border-success">
+                <CheckCircle2 className="h-5 w-5 text-success" />
+                <AlertTitle className="text-foreground font-semibold">Perfect Timetable Generated!</AlertTitle>
+                <AlertDescription className="text-foreground">
                   This timetable was generated using the Advanced OR-Tools CP-SAT solver with <strong>zero conflicts</strong>. 
                   All constraints including lecture→tutorial sequencing, lab group alternation, teacher availability, and classroom optimization were satisfied.
                 </AlertDescription>
@@ -1068,7 +1068,7 @@ export default function TimetablePage() {
                             <TableCell>
                               <Badge 
                                 variant="outline" 
-                                className={schedule.status === "confirmed" ? "bg-green-50 text-green-700 border-green-200" : ""}
+                                className={schedule.status === "confirmed" ? "bg-success/15 text-foreground border-success" : ""}
                               >
                                 {schedule.status}
                               </Badge>
@@ -1085,10 +1085,10 @@ export default function TimetablePage() {
 
           <TabsContent value="calendar" className="space-y-4">
             {selectedGeneration && selectedGeneration.unresolved_conflicts === 0 && selectedGeneration.algorithm_choice === 'or_tools' && (
-              <Alert className="bg-gradient-to-r from-green-50 to-emerald-50 border-green-200">
-                <CheckCircle2 className="h-5 w-5 text-green-600" />
-                <AlertTitle className="text-green-800 font-semibold">Constraint-Based Schedule - Zero Conflicts</AlertTitle>
-                <AlertDescription className="text-green-700">
+              <Alert className="bg-success/10 border-success">
+                <CheckCircle2 className="h-5 w-5 text-success" />
+                <AlertTitle className="text-foreground font-semibold">Constraint-Based Schedule - Zero Conflicts</AlertTitle>
+                <AlertDescription className="text-foreground">
                   This calendar view shows a perfectly optimized schedule with no overlaps, double bookings, or constraint violations.
                 </AlertDescription>
               </Alert>

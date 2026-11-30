@@ -41,7 +41,7 @@ export function WorkloadChart({ professors, compact = false }: WorkloadChartProp
                     </Badge>
                   </div>
                   <span
-                    className={`shrink-0 text-sm font-medium tabular-nums ${isNearLimit ? "text-amber-600" : "text-muted-foreground"}`}
+                    className={`shrink-0 text-sm font-medium tabular-nums ${isNearLimit ? "text-foreground" : "text-muted-foreground"}`}
                   >
                     {prof.current_hours}h / {prof.max_hours}h
                   </span>
@@ -49,7 +49,7 @@ export function WorkloadChart({ professors, compact = false }: WorkloadChartProp
                 <Progress
                   aria-label={prof.name}
                   value={Math.min(percentage, 100)}
-                  className={`h-2 ${isOverload ? "[&>div]:bg-red-500" : isNearLimit ? "[&>div]:bg-amber-500" : ""}`}
+                  className={`h-2 ${isOverload ? "[&>div]:bg-red-500" : isNearLimit ? "[&>div]:bg-warning" : ""}`}
                 />
               </div>
             )

@@ -7,7 +7,7 @@ import { ScheduleCalendar } from "@/components/schedule-calendar"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Calendar, BookOpen, Clock, MapPin, GraduationCap, AlertCircle, Loader2 } from "lucide-react"
-import { getSessionTypeBadgeColor, formatSessionType, type Session } from "@/lib/data"
+import { getSessionTypeColor, getSessionTypeBadgeColor, formatSessionType, type Session } from "@/lib/data"
 import axios from "@/lib/axios"
 import { toast } from "@/hooks/use-toast"
 
@@ -169,17 +169,7 @@ export default function StudentDashboard() {
                       <p className="text-xs text-muted-foreground">{session.endTime}</p>
                     </div>
                     <div
-                      className="w-1 h-12 rounded-full"
-                      style={{
-                        backgroundColor:
-                          session.type === "cours"
-                            ? "#3b82f6"
-                            : session.type === "tp"
-                              ? "#059669"
-                              : session.type === "td"
-                                ? "#8b5cf6"
-                                : "#f59e0b",
-                      }}
+                      className={`w-1 h-12 rounded-full ${getSessionTypeColor(session.type)}`}
                     />
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">

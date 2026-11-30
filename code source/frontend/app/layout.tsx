@@ -1,31 +1,17 @@
 import type { Metadata } from 'next'
-import { Geist } from 'next/font/google'
-import { Analytics } from '@vercel/analytics/next'
+import '@fontsource-variable/plus-jakarta-sans'
 import './globals.css'
 import { Toaster } from '@/components/ui/toaster'
 
-const _geist = Geist({ subsets: ["latin"] });
-
 export const metadata: Metadata = {
-  title: 'v0 App',
-  description: 'Created with v0',
-  generator: 'v0.app',
+  title: 'Tempus',
+  description: 'Academic planning',
   icons: {
     icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
+      { url: '/brand/tempus-icon-32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/brand/tempus-icon-64.png', sizes: '64x64', type: 'image/png' },
     ],
-    apple: '/apple-icon.png',
+    apple: '/brand/tempus-icon-64.png',
   },
 }
 
@@ -39,7 +25,6 @@ export default function RootLayout({
       <body className={`font-sans antialiased`}>
         {children}
         <Toaster />
-        <Analytics />
       </body>
     </html>
   )

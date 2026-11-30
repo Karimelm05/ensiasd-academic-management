@@ -92,12 +92,10 @@ export function AppSidebar({ role, userName, userEmail }: AppSidebarProps) {
         <SidebarHeader className="h-16 justify-center px-4 py-0 border-b border-sidebar-border">
           <div className="flex items-center justify-between">
             <Link href={`/${role}`} className="flex items-center gap-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring">
-              <div className="size-8 rounded-lg bg-primary flex items-center justify-center">
-                <GraduationCap className="size-5 text-primary-foreground" strokeWidth={1.5} aria-hidden="true" />
-              </div>
+              <img src="/brand/tempus-icon-200.png" alt={collapsed ? "Tempus" : ""} className="size-8" />
               {!collapsed && (
                 <div className="flex flex-col">
-                  <span className="font-semibold text-base">TimetableApp</span>
+                  <span className="font-semibold text-base">Tempus</span>
                 </div>
               )}
             </Link>
