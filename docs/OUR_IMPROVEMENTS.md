@@ -18,4 +18,4 @@ The original project was written by the G1 team. This file lists only OUR change
 | 12 | Seed fix | the schedule seeder writes only statuses the model allows; all 12 seed steps run on MariaDB; the printed student login is a seeded account | `seed_all` crashed at step 6 (MariaDB error 1265, data truncated for `status`); the printed student login answered 401 | Karim | #14 |
 | 13 | Migrations verified | upgrade tested on an empty MariaDB database, the two broken revisions identified, working setup documented (`docs/MIGRATIONS.md`) | nobody had proved the chain works: `db upgrade` fails on an empty database | Karim | #16 |
 | 14 | READMEs | Linux-first setup with Python 3.12, env vars, tests, login; commands corrected after running them on MariaDB; known frontend build error documented | README was Windows-only and out of date | Mostafa, Karim | #3 |
-| 16 | Legacy docs | Archive G1 phase docs and remove unverified claims | Unverified 'production ready' claims from G1 team | Mostafa | #4 |
+| 16 | Legacy docs | Archive G1 phase docs and remove unverified claims | Unverified 'production ready' claims from G1 team | Mostafa, Karim | #4 |

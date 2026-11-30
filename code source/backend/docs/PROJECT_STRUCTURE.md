@@ -1,5 +1,7 @@
 # Backend Project Structure
 
+> **Note:** the `PHASE*` documents listed below now live in [`docs/legacy/`](../../../docs/legacy/).
+
 This document describes the organized structure of the backend application.
 
 ## Directory Organization
