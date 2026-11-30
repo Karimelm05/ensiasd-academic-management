@@ -1,8 +1,8 @@
 """Generate the illustrative occupancy heatmap used in the v2 slides.
 
-The real heatmap is produced by ``backend/scripts/make_heatmap.py`` from the
-database. This script only builds a deterministic demo image so the deck can be
-reviewed without a seeded MySQL instance. It is clearly labelled as an example.
+The real heatmap is produced by ``scripts/make_heatmap.py`` (backend) from the
+database. This script only builds deterministic synthetic data for the slides,
+labelled as an example.
 """
 
 from pathlib import Path
@@ -14,8 +14,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 
-ROOMS = ["Amphi A", "Amphi B", "Salle 101", "Salle 102", "Lab Info 1", "Lab Info 2"]
-DAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven"]
+ROOMS = ["Amphi A", "Amphi B", "Room 101", "Room 102", "CS Lab 1", "CS Lab 2"]
+DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"]
 SLOTS = ["08:30", "10:15", "14:30"]
 
 
@@ -45,11 +45,11 @@ def main() -> Path:
     ax.set_xticklabels(columns, rotation=45, ha="right", fontsize=8)
     ax.set_yticks(range(len(ROOMS)))
     ax.set_yticklabels(ROOMS, fontsize=9)
-    ax.set_title("Occupation des salles (heures) — exemple", fontsize=14, fontweight="bold", pad=12)
-    ax.set_xlabel("Créneaux (jour + heure)", fontsize=10, labelpad=8)
-    ax.set_ylabel("Salles", fontsize=10, labelpad=8)
+    ax.set_title("Room occupancy (hours): synthetic example", fontsize=14, fontweight="bold", pad=12)
+    ax.set_xlabel("Time slots (day + hour)", fontsize=10, labelpad=8)
+    ax.set_ylabel("Rooms", fontsize=10, labelpad=8)
     colorbar = fig.colorbar(image, ax=ax, fraction=0.03, pad=0.02)
-    colorbar.set_label("Heures occupées", fontsize=9)
+    colorbar.set_label("Occupied hours", fontsize=9)
     fig.tight_layout()
 
     output = Path(__file__).with_name("occupancy_heatmap.png")
