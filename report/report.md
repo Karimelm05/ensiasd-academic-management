@@ -115,14 +115,16 @@ The results below are backed by a file or a command output. Unless noted, they w
 
 | Item | Result | Source |
 |----------------------|------------------------------------------|------------------------------|
-| Full test suite | 93 passed, 1 skipped; 4 of the passing tests are empty G1 placeholders | `pytest` |
+| Full test suite | 93 passed, 1 skipped (19 sub-tests are reported separately)[^placeholders] | `pytest` |
 | Coverage of `app/` | 43 %; not measured in the G1 project | `pytest --cov=app` |
 | Tests per area | authentication 13; validation 10 (19 sub-tests) and 20 API tests; conflicts 9; analytics 11; configuration 7; CORS 2; generator 16 and 1 skipped; imports 3; seeding 2 | `pytest` on each test file |
 | Migrations on an empty database | `upgrade` fails in two G1 revisions; `init-db` then `stamp head` works (22 tables, 205 columns, no difference with the models) | `docs/MIGRATIONS.md` (live runs 15 and 30 Nov) |
-| Dead code removed | 7 files, 1,911 lines | `git diff` of PR #7 |
+| Dead code removed | 7 files, 1,911 lines; later also the old script `test_phase1.py` (166 lines, PR #13) | `git diff` of PR #7 |
 | `print` calls in the solver | 84 to 0 (72 `info`, 6 `warning`, 6 `error`) | `grep -c` on the solver file |
-| Frontend production build | fails in the G1 import (missing import on the settings page); passes since PR #17 | `pnpm build` |
+| Frontend production build | fails in the G1 import (missing import on the settings page); passes since PR #17 (27/27 pages) | `pnpm build`, after `pnpm approve-builds '!sharp'` |
 | Frontend type check | 12 errors (13 in the G1 import; PR #17 removed one); none in the files changed for authentication | `pnpm tsc --noEmit` |
+
+[^placeholders]: 4 of the passing tests are empty placeholders inherited from G1.
 
 # 6. Link with the course
 

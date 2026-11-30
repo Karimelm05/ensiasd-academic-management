@@ -98,9 +98,11 @@ $$score = 100 \times \left(1 - (w_1 \min(G, 1) + w_2 W)\right)$$
 
 On the synthetic data of the tests, $G = 0.26$ and $W = 0.20$ (rounded) give a score of 76.3.
 
-**Heatmap.** `scripts/make_heatmap.py` draws the occupancy matrix of the real database; it writes nothing if no scheduled session has a room. The figure below is **synthetic example data**, not a measured timetable.
+**Heatmap.** `scripts/make_heatmap.py` draws the occupancy matrix of the real database; it writes nothing if no scheduled session has a room. The first figure is **synthetic example data**, not a measured timetable. The second is the real output of the script on the seeded MariaDB demo database, which holds **example data**: 11 rooms and only two time slots.
 
-![Room occupancy heatmap, synthetic example data](../../presentations/assets/occupancy_heatmap.png){width=100%}
+![Room occupancy heatmap, synthetic example data](../../presentations/assets/occupancy_heatmap.png){width=85%}
+
+![Output of `make_heatmap.py` on the seeded demo database: example data, 11 rooms, 2 time slots](../../docs/images/occupancy_heatmap_example_data.png){width=65%}
 
 **Tests.** `tests/test_analytics.py` contains 11 tests: hours per professor, sessions per type, matrix shape, score, short breaks, empty data, the heatmap file and script, the endpoint on an empty and on a filled database, and the 403 answer to a student.
 
