@@ -23,10 +23,10 @@ export function NotificationList({ notifications, compact = false }: Notificatio
 
   const getIconStyle = (type: Notification["type"]) => {
     const styles = {
-      info: "text-blue-500 bg-blue-50",
-      warning: "text-amber-500 bg-amber-50",
-      error: "text-red-500 bg-red-50",
-      success: "text-emerald-500 bg-emerald-50",
+      info: "text-blue-600",
+      warning: "text-amber-600",
+      error: "text-red-600",
+      success: "text-emerald-600",
     }
     return styles[type]
   }
@@ -47,9 +47,7 @@ export function NotificationList({ notifications, compact = false }: Notificatio
               key={notification.id}
               className={`flex items-start gap-3 p-3 rounded-lg border transition-colors ${notification.read ? "bg-muted/30" : "bg-card"}`}
             >
-              <div className={`p-2 rounded-lg ${getIconStyle(notification.type)}`}>
-                <Icon className="w-4 h-4" />
-              </div>
+              <Icon className={`mt-0.5 size-4 shrink-0 ${getIconStyle(notification.type)}`} strokeWidth={1.5} aria-hidden="true" />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <p className="text-sm font-medium">{notification.title}</p>

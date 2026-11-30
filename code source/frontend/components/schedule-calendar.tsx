@@ -139,7 +139,7 @@ export function ScheduleCalendar({ sessions, onSessionClick, editable = false, s
         <CardHeader className="pb-4 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950/20 dark:to-purple-950/20">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <CardTitle className="text-xl flex items-center gap-2 mb-2">
+              <CardTitle className="flex items-center gap-2 mb-2">
                 <CalendarIcon className="w-5 h-5" />
                 Weekly recurring timetable
               </CardTitle>

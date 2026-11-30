@@ -44,18 +44,18 @@ interface AppSidebarProps {
 
 const adminMenuItems = [
   { icon: LayoutDashboard, label: "Dashboard", href: "/admin" },
-  { icon: CalendarCheck, label: "Academic Sessions", href: "/admin/academic-sessions" },
-  { icon: Calendar, label: "Timetables", href: "/admin/schedules" },
-  { icon: BookOpen, label: "Modules", href: "/admin/modules" },
-  { icon: Layers, label: "Elements", href: "/admin/elements" },
-  { icon: GraduationCap, label: "Majors", href: "/admin/majors" },
-  { icon: UserCog, label: "Professor Types", href: "/admin/professor-types" },
-  { icon: Users, label: "Manage Professors", href: "/admin/professors" },
-  { icon: UserCheck, label: "Manage Students", href: "/admin/students" },
-  { icon: Clock, label: "Workload", href: "/admin/workload" },
-  { icon: FileBarChart, label: "Reports", href: "/admin/reports" },
-  { icon: ClipboardList, label: "System Logs", href: "/admin/logs" },
-  { icon: Settings, label: "Settings", href: "/admin/settings" },
+  { icon: CalendarCheck, label: "Academic Sessions", group: "Planning", href: "/admin/academic-sessions" },
+  { icon: Calendar, label: "Timetables", group: "Planning", href: "/admin/schedules" },
+  { icon: BookOpen, label: "Modules", group: "Planning", href: "/admin/modules" },
+  { icon: Layers, label: "Elements", group: "Planning", href: "/admin/elements" },
+  { icon: GraduationCap, label: "Majors", group: "Planning", href: "/admin/majors" },
+  { icon: UserCog, label: "Professor Types", group: "People", href: "/admin/professor-types" },
+  { icon: Users, label: "Manage Professors", group: "People", href: "/admin/professors" },
+  { icon: UserCheck, label: "Manage Students", group: "People", href: "/admin/students" },
+  { icon: Clock, label: "Workload", group: "People", href: "/admin/workload" },
+  { icon: FileBarChart, label: "Reports", group: "System", href: "/admin/reports" },
+  { icon: ClipboardList, label: "System Logs", group: "System", href: "/admin/logs" },
+  { icon: Settings, label: "Settings", group: "System", href: "/admin/settings" },
 ]
 
 const professorMenuItems = [
@@ -80,6 +80,10 @@ export function AppSidebar({ role, userName, userEmail }: AppSidebarProps) {
   const collapsed = state === "collapsed"
 
   const menuItems = role === "admin" ? adminMenuItems : role === "professor" ? professorMenuItems : studentMenuItems
+  // Ungrouped items come first; only the admin menu defines groups.
+  const sections = [undefined, "Planning", "People", "System"]
+    .map((name) => ({ name, items: menuItems.filter((item) => ("group" in item ? item.group : undefined) === name) }))
+    .filter((section) => section.items.length > 0)
 
   const roleLabel = role === "admin" ? "Administrator" : role === "professor" ? "Professor" : "Student"
 
@@ -106,29 +110,38 @@ export function AppSidebar({ role, userName, userEmail }: AppSidebarProps) {
 
       <SidebarContent className="px-2 py-3 scrollbar-thin">
         <nav aria-label="Main">
-          <SidebarMenu className="gap-1">
-            {menuItems.map((item) => {
-              const isActive = pathname === item.href
-              return (
-                <SidebarMenuItem key={item.href + item.label}>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={isActive}
-                    className={cn(
-                      "h-9 gap-2.5 px-3 rounded-lg transition-colors",
-                      "text-muted-foreground hover:text-foreground hover:bg-muted",
-                      "data-[active=true]:bg-muted data-[active=true]:text-foreground data-[active=true]:ring-1 data-[active=true]:ring-inset data-[active=true]:ring-sidebar-border"
-                    )}
-                  >
-                    <Link href={item.href} aria-current={isActive ? "page" : undefined}>
-                      <item.icon className={cn("size-4", isActive && "text-primary")} strokeWidth={1.5} aria-hidden="true" />
-                      {!collapsed && <span>{item.label}</span>}
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              )
-            })}
-          </SidebarMenu>
+          {sections.map((section) => (
+            <div key={section.name ?? "top"}>
+              {section.name && !collapsed && (
+                <p className="px-3 pt-4 pb-1 text-xs font-medium text-muted-foreground" aria-hidden="true">
+                  {section.name}
+                </p>
+              )}
+              <SidebarMenu className="gap-1" aria-label={section.name}>
+                {section.items.map((item) => {
+                  const isActive = pathname === item.href
+                  return (
+                    <SidebarMenuItem key={item.href + item.label}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={isActive}
+                        className={cn(
+                          "h-9 gap-2.5 px-3 rounded-lg transition-colors",
+                          "text-muted-foreground hover:text-foreground hover:bg-muted",
+                          "data-[active=true]:bg-muted data-[active=true]:text-foreground data-[active=true]:ring-1 data-[active=true]:ring-inset data-[active=true]:ring-sidebar-border"
+                        )}
+                      >
+                        <Link href={item.href} aria-current={isActive ? "page" : undefined}>
+                          <item.icon className={cn("size-4", isActive && "text-primary")} strokeWidth={1.5} aria-hidden="true" />
+                          {!collapsed && <span>{item.label}</span>}
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )
+                })}
+              </SidebarMenu>
+            </div>
+          ))}
         </nav>
       </SidebarContent>
     </Sidebar>
