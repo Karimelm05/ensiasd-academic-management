@@ -90,7 +90,7 @@ These are the ten findings of our initial audit.
 
 # 4. Improvements
 
-**Contributions.** The table lists what is merged into `main` (commit `ffa1b06`, 30 Nov 2026).
+**Contributions.** The table lists what is merged into `main` (commit `ffa1b06`, 30 Nov 2026). After that measurement the frontend also received: an English interface and a restyle (PR #18), removal of dead controls and corrected workload displays (PR #21), and the Tempus identity (PR #22).
 
 | Who | What | Pull requests |
 |------------------|------------------------------------------------------|----------------|
@@ -121,8 +121,8 @@ The results below are backed by a file or a command output. Unless noted, they w
 | Migrations on an empty database | `upgrade` fails in two G1 revisions; `init-db` then `stamp head` works (22 tables, 205 columns, no difference with the models) | `docs/MIGRATIONS.md` (live runs 15 and 30 Nov) |
 | Dead code removed | 7 files, 1,911 lines; later also the old script `test_phase1.py` (166 lines, PR #13) | `git diff` of PR #7 |
 | `print` calls in the solver | 84 to 0 (72 `info`, 6 `warning`, 6 `error`) | `grep -c` on the solver file |
-| Frontend production build | fails in the G1 import (missing import on the settings page); passes since PR #17 (27/27 pages) | `pnpm build`, after `pnpm approve-builds '!sharp'` |
-| Frontend type check | 12 errors (13 in the G1 import; PR #17 removed one); none in the files changed for authentication | `pnpm tsc --noEmit` |
+| Frontend production build | fails in the G1 import (missing import on the settings page); passes since PR #17 (27/27 pages), only because `next.config.mjs` ignores TypeScript errors | `pnpm build`, after `pnpm approve-builds '!sharp'` |
+| Frontend type check | 12 errors (11 on the current `main` after the later UI work); 13 in the G1 import, PR #17 removed one; none in the files changed for authentication | `pnpm tsc --noEmit` |
 
 [^placeholders]: 4 of the passing tests are empty placeholders inherited from G1.
 
@@ -153,7 +153,7 @@ Known limits of the application as it is on `main`. The details of each area are
 - **Unknown API paths and wrong methods answer 404 or 405** without asking for a token.
 - **`POST /admin/login` returns the raw error text** on an unexpected failure (G1 code).
 - **Three event-schedule read routes answer 500 when events exist** (`GET /event-schedules`, `/event-schedules/<id>` and `/event-schedules/event/<id>`): the code reads `Event.event_type` and `EventSchedule.status`, which do not exist (G1; the frontend does not call them).
-- **From the G1 code**: practical-work group splitting is disabled in the solver, notifications are mock data, the frontend still has 11 TypeScript errors, and the migration chain cannot build an empty database.
+- **From the G1 code**: practical-work group splitting is disabled in the solver, notifications are mock data, the frontend still has 11 TypeScript errors (the production build passes only because `next.config.mjs` ignores them), and the migration chain cannot build an empty database.
 - **Admin log out does not call the backend logout route** (the code compares the user's email to 'admin'); it still clears the session in the browser.
 - **Demo data inherited from G1**: seeded professor types, assignments and timetable are not realistic (workload shows 200-600%, and the seeded timetable double-books some professors). In the seeders we only changed schedule status values and one printed login; the workload figures and the heatmap are shown as example data, not as results.
 
