@@ -4,4 +4,17 @@ The original project was written by the G1 team. This file lists only OUR change
 
 | # | Task | What changed | Why | Who | PR |
 |---|------|--------------|-----|-----|----|
-| 1 | READMEs | Linux-first setup, env vars, tests, login | README was Windows-only and out of date | Mostafa | #3 |
+| 1 | Dead code removed | 7 unused files deleted | confusion about which solver is used, clutter | Yahya | #7 |
+| 2 | CORS + secret key | explicit origins, no default secret | any origin could call the API; secret was public | Yahya | #8 |
+| 3 | Solver logging | 84 print() replaced by logger | no log levels | Yahya | #10 |
+| 4 | Pytest suite | conftest, SQLite config, moved tests, outdated fixtures fixed | tests were scripts that needed MySQL or a running server | Yahya, Karim | #13 |
+| 5 | Token authentication | signed token, API hook enforces roles, frontend sends Bearer; public placeholder secret keys refused; authorization gap closed: removed the student-page form that created course elements | the API was open to anyone | Karim | #2 |
+| 6 | Input validation | `validators.py` + student, professor, classroom and session controllers (create, update, bulk import); invalid input answers 400 | bad data reached the database | Mostafa, Karim | #9 |
+| 7 | Conflict resolution fixed | one `resolve_conflict`, valid enum statuses, failed generation recorded, "Resolve manually" button accepted and always shown, deleting a schedule no longer breaks the conflict list | strategies never ran, resolved conflicts never disappeared | Mostafa, Karim | #11 |
+| 8 | Analytics | pandas service + GET /analytics/overview + heatmap script | no way to measure timetable quality | Mostafa, Karim | #12 |
+| 9 | Presentation | v2 deck in English (`presentations/presentation_v2.pptx`) and build script | G1's deck does not cover our changes | Mostafa, Karim | #6 |
+| 10 | Report sections | sections on validation, conflict resolution and analytics (`report/sections/mostafa.md`) | the report must explain what changed and why | Mostafa, Karim | #5 |
+| 11 | Project report | report in English with audit, results, limitations and future work, and its PDF (`report/`) | the changes must be documented | Karim | #15 |
+| 12 | Seed fix | the schedule seeder writes only statuses the model allows; all 12 seed steps run on MariaDB; the printed student login is a seeded account | `seed_all` crashed at step 6 (MariaDB error 1265, data truncated for `status`); the printed student login answered 401 | Karim | #14 |
+| 13 | Migrations verified | upgrade tested on an empty MariaDB database, the two broken revisions identified, working setup documented (`docs/MIGRATIONS.md`) | nobody had proved the chain works: `db upgrade` fails on an empty database | Karim | #16 |
+| 14 | READMEs | Linux-first setup, env vars, tests, login | README was Windows-only and out of date | Mostafa | #3 |
