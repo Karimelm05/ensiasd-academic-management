@@ -10,8 +10,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <SidebarProvider defaultOpen={true}>
       <div className="min-h-screen flex w-full bg-muted/30">
         <AppSidebar role="admin" userName="Admin Principal" userEmail="admin@university.com" />
-        <SidebarInset className="flex-1">
-          <main className="flex-1">{children}</main>
+        <SidebarInset className="min-w-0 flex-1">
+          <div className="flex-1">{children}</div>
         </SidebarInset>
       </div>
     </SidebarProvider>
