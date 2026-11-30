@@ -463,26 +463,20 @@ export const timeSlots = [
   "18:00",
 ]
 
+// One brand colour per session type; amber is left for warnings and conflicts.
 export function getSessionTypeColor(type: SessionType): string {
   const colors = {
-    cours: "bg-blue-500",
-    td: "bg-violet-500",
-    tp: "bg-emerald-500",
-    exam: "bg-red-500",
-    event: "bg-amber-500",
+    cours: "bg-primary text-primary-foreground",
+    td: "bg-success text-success-foreground",
+    tp: "bg-chart-5 text-foreground",
+    exam: "bg-foreground text-background",
+    event: "bg-muted-foreground text-white",
   }
-  return colors[type] || "bg-gray-500"
+  return colors[type] || "bg-muted text-foreground"
 }
 
 export function getSessionTypeBadgeColor(type: SessionType): string {
-  const colors = {
-    cours: "bg-blue-100 text-blue-700 border-blue-200",
-    td: "bg-violet-100 text-violet-700 border-violet-200",
-    tp: "bg-emerald-100 text-emerald-700 border-emerald-200",
-    exam: "bg-red-100 text-red-700 border-red-200",
-    event: "bg-amber-100 text-amber-700 border-amber-200",
-  }
-  return colors[type] || "bg-gray-100 text-gray-700"
+  return `${getSessionTypeColor(type)} border-transparent`
 }
 
 export function formatSessionType(type: SessionType): string {

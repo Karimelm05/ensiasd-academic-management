@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { Calendar, Clock, BookOpen, MapPin, AlertTriangle, TrendingUp, Loader2 } from "lucide-react"
-import { getSessionTypeBadgeColor, formatSessionType, type Session } from "@/lib/data"
+import { getSessionTypeColor, getSessionTypeBadgeColor, formatSessionType, type Session } from "@/lib/data"
 import axios from "@/lib/axios"
 import { toast } from "@/hooks/use-toast"
 
@@ -181,31 +181,31 @@ export default function ProfessorDashboard() {
               <Progress
                 aria-label="My Workload"
                 value={Math.min(percentage, 100)}
-                className={percentage > 100 ? "[&>div]:bg-red-500" : percentage >= 80 ? "[&>div]:bg-amber-500" : ""}
+                className={percentage > 100 ? "[&>div]:bg-red-500" : percentage >= 80 ? "[&>div]:bg-warning" : ""}
               />
 
               <div className="grid grid-cols-3 gap-2 sm:gap-4 pt-2">
                 <div className="text-center p-3 rounded-lg bg-muted/60">
                   <p className="text-2xl font-semibold tabular-nums">{stats?.cours || 0}h</p>
                   <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-                    <span className="size-2 shrink-0 rounded-full bg-blue-500" aria-hidden="true" />Lectures</p>
+                    <span className="size-2 shrink-0 rounded-full bg-primary" aria-hidden="true" />Lectures</p>
                 </div>
                 <div className="text-center p-3 rounded-lg bg-muted/60">
                   <p className="text-2xl font-semibold tabular-nums">{stats?.td || 0}h</p>
                   <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-                    <span className="size-2 shrink-0 rounded-full bg-violet-500" aria-hidden="true" />Tutorials (×1.5)</p>
+                    <span className="size-2 shrink-0 rounded-full bg-success" aria-hidden="true" />Tutorials (×1.5)</p>
                 </div>
                 <div className="text-center p-3 rounded-lg bg-muted/60">
                   <p className="text-2xl font-semibold tabular-nums">{stats?.tp || 0}h</p>
                   <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-                    <span className="size-2 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />Labs</p>
+                    <span className="size-2 shrink-0 rounded-full bg-chart-5" aria-hidden="true" />Labs</p>
                 </div>
               </div>
 
               {percentage >= 80 && (
                 <div
                   className={`flex items-center gap-2 p-3 border rounded-lg text-sm ${
-                    percentage > 100 ? "bg-red-50 border-red-200 text-red-700" : "bg-amber-50 border-amber-200 text-amber-700"
+                    percentage > 100 ? "bg-red-50 border-red-200 text-red-700" : "bg-warning/20 border-warning text-foreground"
                   }`}
                 >
                   <AlertTriangle className="w-4 h-4" />
@@ -236,17 +236,7 @@ export default function ProfessorDashboard() {
                     >
                       <div className="flex items-center gap-4">
                         <div
-                          className={`w-1 h-12 rounded-full`}
-                          style={{
-                            backgroundColor:
-                              session.type === "cours"
-                                ? "#3b82f6"
-                                : session.type === "tp"
-                                  ? "#059669"
-                                  : session.type === "td"
-                                    ? "#8b5cf6"
-                                    : "#f59e0b",
-                          }}
+                          className={`w-1 h-12 rounded-full ${getSessionTypeColor(session.type)}`}
                         />
                         <div>
                           <div className="flex items-center gap-2 mb-1">

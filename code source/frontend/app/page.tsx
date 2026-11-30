@@ -98,7 +98,7 @@ export default function LoginPage() {
   ] as const
 
   return (
-    <main className="min-h-screen bg-muted flex items-center justify-center p-4">
+    <main className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="flex flex-col items-center gap-4 text-center mb-6">

@@ -38,7 +38,7 @@ export function StatCard({ title, value, subtitle, icon: Icon, trend, variant = 
           {trend && (
             <span className={cn(
               "inline-flex items-center gap-1 text-xs font-medium tabular-nums",
-              trend.value >= 0 ? "text-emerald-700" : "text-red-700"
+              trend.value >= 0 ? "text-foreground" : "text-red-700"
             )}>
               {trend.value >= 0 ? (
                 <TrendingUp className="size-3" aria-hidden="true" />
@@ -52,7 +52,7 @@ export function StatCard({ title, value, subtitle, icon: Icon, trend, variant = 
         {subtitle && (
           <p className={cn(
             "text-sm",
-            trend ? (trend.value >= 0 ? "text-emerald-700" : "text-red-700") : "text-muted-foreground"
+            trend ? (trend.value >= 0 ? "text-foreground" : "text-red-700") : "text-muted-foreground"
           )}>
             {trend && (trend.value >= 0 ? "↑ " : "↓ ")}{subtitle}
           </p>
