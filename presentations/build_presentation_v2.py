@@ -293,7 +293,7 @@ def _audit_slide(prs: Presentation) -> None:
         ("Security", "No authentication, open CORS, public default SECRET_KEY.", ORANGE),
         ("Conflicts", "resolve_conflict defined twice; status 'resolved' not in the enum.", ORANGE),
         ("Validation", "Only field presence was checked: not emails, capacities or dates.", TEAL),
-        ("Reliability", "No pytest setup, print() logging, generation failures not recorded.", TEAL),
+        ("Reliability", "No pytest setup, print() logging, generation errors partly handled.", TEAL),
         ("Dead code", "Old solver, debug scripts, backup file.", TEAL),
         ("Documentation", "Unverified “production ready” claims; Windows-oriented README.", TEAL),
     ]
