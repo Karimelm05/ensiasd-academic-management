@@ -127,7 +127,7 @@ export default function ProfessorDashboard() {
         subtitle={`Welcome, ${professorName || "Professor"}`}
       />
 
-      <div className="p-6 space-y-6">
+      <div className="mx-auto w-full max-w-[1600px] p-4 lg:p-6 space-y-6">
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
@@ -163,9 +163,9 @@ export default function ProfessorDashboard() {
         {/* Workload Progress */}
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-lg flex items-center justify-between">
+            <CardTitle className="text-base flex flex-wrap items-center justify-between gap-2">
               My Workload
-              <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200">
+              <Badge variant="outline" className="text-muted-foreground">
                 Standard Load (20h)
               </Badge>
             </CardTitle>
@@ -178,20 +178,23 @@ export default function ProfessorDashboard() {
                   {currentHours}h / {maxHours}h ({percentage}%)
                 </span>
               </div>
-              <Progress value={percentage} className={percentage >= 80 ? "[&>div]:bg-amber-500" : ""} />
+              <Progress aria-label="My Workload" value={percentage} className={percentage >= 80 ? "[&>div]:bg-amber-500" : ""} />
 
-              <div className="grid grid-cols-3 gap-4 pt-2">
-                <div className="text-center p-3 rounded-lg bg-blue-50">
-                  <p className="text-2xl font-bold text-blue-700">{stats?.cours || 0}h</p>
-                  <p className="text-xs text-blue-600">Lectures</p>
+              <div className="grid grid-cols-3 gap-2 sm:gap-4 pt-2">
+                <div className="text-center p-3 rounded-lg bg-muted/60">
+                  <p className="text-2xl font-semibold tabular-nums">{stats?.cours || 0}h</p>
+                  <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+                    <span className="size-2 shrink-0 rounded-full bg-blue-500" aria-hidden="true" />Lectures</p>
                 </div>
-                <div className="text-center p-3 rounded-lg bg-violet-50">
-                  <p className="text-2xl font-bold text-violet-700">{stats?.td || 0}h</p>
-                  <p className="text-xs text-violet-600">Tutorials (×1.5)</p>
+                <div className="text-center p-3 rounded-lg bg-muted/60">
+                  <p className="text-2xl font-semibold tabular-nums">{stats?.td || 0}h</p>
+                  <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+                    <span className="size-2 shrink-0 rounded-full bg-violet-500" aria-hidden="true" />Tutorials (×1.5)</p>
                 </div>
-                <div className="text-center p-3 rounded-lg bg-emerald-50">
-                  <p className="text-2xl font-bold text-emerald-700">{stats?.tp || 0}h</p>
-                  <p className="text-xs text-emerald-600">Labs</p>
+                <div className="text-center p-3 rounded-lg bg-muted/60">
+                  <p className="text-2xl font-semibold tabular-nums">{stats?.tp || 0}h</p>
+                  <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+                    <span className="size-2 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />Labs</p>
                 </div>
               </div>
 
@@ -210,7 +213,7 @@ export default function ProfessorDashboard() {
           <div className="lg:col-span-2">
             <Card>
               <CardHeader className="pb-3">
-                <CardTitle className="text-lg">Upcoming Sessions</CardTitle>
+                <CardTitle className="text-base">Upcoming Sessions</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 {loading ? (
