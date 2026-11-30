@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { GraduationCap, Shield, BookOpen, Users, Eye, EyeOff, Loader2, AlertCircle } from "lucide-react"
+import { Shield, BookOpen, Users, Eye, EyeOff, Loader2, AlertCircle } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { authLogin, ApiError } from "@/lib/api"
 import { clearSession, storeSession } from "@/lib/session"
@@ -102,10 +102,8 @@ export default function LoginPage() {
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="flex flex-col items-center gap-4 text-center mb-6">
-          <div className="inline-flex items-center justify-center size-12 rounded-xl bg-primary">
-            <GraduationCap className="size-6 text-primary-foreground" strokeWidth={1.5} aria-hidden="true" />
-          </div>
-          <h1 className="text-xl font-semibold text-foreground">Intelligent timetable management</h1>
+          <img src="/brand/tempus-icon-200.png" alt="" className="size-12" />
+          <h1 className="text-xl font-semibold text-foreground">Tempus</h1>
         </div>
 
         <Card className="animate-fade-in">
