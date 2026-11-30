@@ -25,7 +25,7 @@ HEATMAP = HERE / "assets" / "occupancy_heatmap.png"
 
 # =====================================================================
 # NUMBERS TABLE: the only place to edit when the final run changes them.
-# Measured on main at 98bdbf8 (2026-11-30): pytest --cov=app
+# Measured on main at 586fefb (2026-11-30): pytest --cov=app
 # =====================================================================
 N = {
     "tests_passed": 91,
