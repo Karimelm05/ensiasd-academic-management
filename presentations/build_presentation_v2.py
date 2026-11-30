@@ -313,7 +313,7 @@ def _audit_slide(prs: Presentation) -> None:
 
 def _securite_slide(prs: Presentation) -> None:
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    _header(slide, "Security: token, roles, CORS", "Presented by Karim")
+    _header(slide, "Security: token, roles, CORS", "Team: Karim, Yahya, Mostafa")
 
     _add_text(slide, "What changed", Inches(0.65), Inches(1.55), Inches(5.7), Inches(0.4),
               size=17, bold=True, color=TEAL)
@@ -338,7 +338,7 @@ def _securite_slide(prs: Presentation) -> None:
 
 def _fiabilite_slide(prs: Presentation) -> None:
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    _header(slide, "Reliability: tests, logs, cleanup", "Presented by Yahya")
+    _header(slide, "Reliability: tests, logs, cleanup", "Team: Karim, Yahya, Mostafa")
 
     _add_bullets(slide, [
         "pytest + conftest.py: in-memory SQLite, no email sent.",
@@ -362,7 +362,7 @@ def _fiabilite_slide(prs: Presentation) -> None:
 
 def _corrections_slide(prs: Presentation) -> None:
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    _header(slide, "Functional fixes: conflicts and validation", "Presented by Mostafa")
+    _header(slide, "Functional fixes: conflicts and validation", "Team: Karim, Yahya, Mostafa")
 
     _add_text(slide, "Conflicts", Inches(0.65), Inches(1.5), Inches(5.9), Inches(0.35),
               size=17, bold=True, color=ORANGE)
@@ -389,7 +389,7 @@ def _corrections_slide(prs: Presentation) -> None:
 
 def _analytique_slide(prs: Presentation) -> None:
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    _header(slide, "Analytics: measuring timetable quality", "Presented by Mostafa")
+    _header(slide, "Analytics: measuring timetable quality", "Team: Karim, Yahya, Mostafa")
 
     _add_bullets(slide, [
         "GET /api/v1/analytics/overview (admin).",
@@ -403,7 +403,8 @@ def _analytique_slide(prs: Presentation) -> None:
     if HEATMAP.exists():
         pic = slide.shapes.add_picture(str(HEATMAP), Inches(7.0), Inches(1.65), width=Inches(5.75))
         _add_text(slide, "Room occupancy (hours): synthetic example data, not a real timetable.",
-                  Inches(7.0), Inches(6.25), Inches(5.75), Inches(0.35), size=10, color=MUTED)
+                  Inches(7.0), pic.top + pic.height + Inches(0.08), Inches(5.75), Inches(0.35),
+                  size=10, color=MUTED)
     else:
         _card(slide, Inches(7.0), Inches(1.65), Inches(5.75), Inches(4.4),
               "Heatmap", "Image missing: run presentations/assets/make_demo_heatmap.py.", accent=TEAL)
