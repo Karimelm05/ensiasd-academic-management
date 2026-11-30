@@ -34,7 +34,7 @@ except ValidationError as e:
     return jsonify({'error': str(e)}), 400
 ```
 
-**Tests.** `tests/test_validators.py` contains 10 tests (19 sub-tests) on the pure functions and the error handler. `tests/test_validation_api.py` contains 20 API tests: invalid professor, classroom, session and student input answers 400 and valid input is saved, including updates and the bulk import. Both files use an in-memory SQLite database.
+**Tests.** `tests/test_validators.py` contains 10 tests (19 sub-tests) on the pure functions and the error handler. `tests/test_validation_api.py` contains 20 API tests: invalid professor, classroom, session and student input answers 400 and valid input is saved, including updates and the bulk import. The API tests use an in-memory SQLite database; the unit tests need no database.
 
 **Limitations.** There are no length or upper-bound checks. A missing or "falsy" `major_id` on student creation silently selects the first major. Some malformed request bodies still answer 500.
 
@@ -98,10 +98,12 @@ $$score = 100 \times \left(1 - (w_1 \min(G, 1) + w_2 W)\right)$$
 
 On the synthetic data of the tests, $G = 0.26$ and $W = 0.20$ (rounded) give a score of 76.3.
 
-**Heatmap.** `scripts/make_heatmap.py` draws the occupancy matrix of the real database; it writes nothing if no scheduled session has a room. The figure below is **synthetic example data**, not a measured timetable.
+**Heatmap.** `scripts/make_heatmap.py` draws the occupancy matrix of the real database; it writes nothing if no scheduled session has a room. The first figure is **synthetic example data**, not a measured timetable. The second is the real output of the script on the seeded MariaDB demo database, which holds **example data**: 11 rooms and only two time slots.
 
-![Room occupancy heatmap, synthetic example data](../../presentations/assets/occupancy_heatmap.png){width=100%}
+![Room occupancy heatmap, synthetic example data](../../presentations/assets/occupancy_heatmap.png){width=85%}
+
+![Output of `make_heatmap.py` on the seeded demo database, example data](../../docs/images/occupancy_heatmap_example_data.png){width=65%}
 
 **Tests.** `tests/test_analytics.py` contains 11 tests: hours per professor, sessions per type, matrix shape, score, short breaks, empty data, the heatmap file and script, the endpoint on an empty and on a filled database, and the 403 answer to a student.
 
-**Limitations.** The hours add up all weeks and all generated timetables. A session without a date or a time is placed on Monday at 08:30. Sessions with a status outside the three above are ignored. The endpoint has no frontend page, and it was not run on a seeded database. The score is a **measure**: the solver does not use it to choose a solution.
+**Limitations.** The hours add up all weeks and all generated timetables. A session without a date or a time is placed on Monday at 08:30. Sessions with a status outside the three above are ignored. The endpoint has no frontend page. Assigned hours are weighted by professor type and scheduled hours are not, so the two are not directly comparable. On the seeded MariaDB database the heatmap has only two time slots, because the seeded sessions are dated today and tomorrow. The score is a **measure**: the solver does not use it to choose a solution.

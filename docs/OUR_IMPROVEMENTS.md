@@ -20,3 +20,4 @@ The original project was written by the G1 team. This file lists only OUR change
 | 14 | READMEs | Linux-first setup with Python 3.12, env vars, tests, login; commands corrected after running them on MariaDB; known frontend build error documented | README was Windows-only and out of date | Mostafa, Karim | #3 |
 | 15 | Frontend build fix | missing `AlertCircle` import added to the admin settings page | `pnpm build` failed (error inherited from G1) and `/admin/settings` answered 500 | Karim | #17 |
 | 16 | Legacy docs | Archive G1 phase docs and remove unverified claims | Unverified 'production ready' claims from G1 team | Mostafa, Karim | #4 |
+| 17 | Final run | report and slides updated to the final `main`: results, fact-check corrections, merge status (`report/`, `presentations/`) | the documents must match what shipped | Karim | #19 |
