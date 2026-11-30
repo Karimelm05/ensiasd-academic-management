@@ -1,6 +1,6 @@
 "use client"
 
-import { Bell, Search, Moon, Sun, Menu } from "lucide-react"
+import { Bell, Search, Menu } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
@@ -11,7 +11,8 @@ import { useSidebar } from "@/components/ui/sidebar"
 import { cn } from "@/lib/utils"
 import { adminLogout } from "@/lib/api"
 import { clearSession } from "@/lib/session"
-import { useRouter } from "next/navigation"
+import Link from "next/link"
+import { usePathname, useRouter } from "next/navigation"
 
 interface DashboardHeaderProps {
   title: string
@@ -28,11 +29,11 @@ export function DashboardHeader({
   userName = "Dr. Eleanor Vance",
   userRole = "Administrator"
 }: DashboardHeaderProps) {
-  const [isDark, setIsDark] = useState(false)
   const [mounted, setMounted] = useState(false)
   const { toggleSidebar } = useSidebar()
 
   const router = useRouter()
+  const pathname = usePathname()
   const [user, setUser] = useState<{ name: string, role: string } | null>(null)
 
   useEffect(() => {
@@ -95,17 +96,6 @@ export function DashboardHeader({
             <Search className="w-5 h-5" />
           </Button>
 
-          {/* Theme Toggle */}
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setIsDark(!isDark)}
-            className="text-muted-foreground hover:text-foreground hover:bg-muted hidden lg:flex"
-            aria-label="Toggle theme"
-          >
-            {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-          </Button>
-
           {/* User Profile */}
           {mounted ? (
             <DropdownMenu>
@@ -126,9 +116,15 @@ export function DashboardHeader({
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuLabel>My Account</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>Profile</DropdownMenuItem>
-                <DropdownMenuItem>Settings</DropdownMenuItem>
-                <DropdownMenuSeparator />
+                {/* Only the admin area has a settings page; there is no profile page. */}
+                {pathname.startsWith("/admin") && (
+                  <>
+                    <DropdownMenuItem asChild>
+                      <Link href="/admin/settings">Settings</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                  </>
+                )}
                 <DropdownMenuItem onClick={async () => {
                 try {
                   // Best-effort call to backend logout for admins
