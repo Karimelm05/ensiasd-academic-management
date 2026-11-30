@@ -25,10 +25,10 @@ HEATMAP = HERE / "assets" / "occupancy_heatmap.png"
 
 # =====================================================================
 # NUMBERS TABLE: the only place to edit when the final run changes them.
-# Measured on main at 586fefb (2026-11-30): pytest --cov=app
+# Measured on main at ffa1b06 (2026-11-30): pytest --cov=app
 # =====================================================================
 N = {
-    "tests_passed": 91,
+    "tests_passed": 93,
     "tests_skipped": 1,
     "empty_tests": 4,  # passing G1 placeholders (body is only `pass`)
     "coverage_pct": 43,  # coverage of app/
@@ -41,8 +41,8 @@ N = {
     "prints_after": 0,
 }
 # Set to True once the pull request is merged: slides only claim merged work.
-README_MERGED = False  # PR #3
-LEGACY_DOCS_MERGED = False  # PR #4
+README_MERGED = True  # PR #3
+LEGACY_DOCS_MERGED = True  # PR #4
 DOCS_DONE = [text for merged, text in ((README_MERGED, "Linux-first README"),
                                        (LEGACY_DOCS_MERGED, "G1 phase docs archived")) if merged]
 # =====================================================================
