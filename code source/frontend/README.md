@@ -8,8 +8,8 @@ Next.js 16 + React 19 + TypeScript web application for the ENSIASD Academic Mana
 
 ### 1. Prerequisites
 
-- **Node.js**: version 18.17+ or 20+ (LTS recommended)
-- **Package Manager**: `pnpm` (recommended for fast, deterministic installs) or `npm`
+- **Node.js**: version 20.9+ (required by Next.js 16)
+- **Package Manager**: `pnpm`
 
 #### Linux (Arch Linux)
 ```bash
@@ -19,7 +19,7 @@ sudo pacman -S nodejs pnpm
 #### Linux (Ubuntu / Debian)
 ```bash
 sudo apt update
-sudo apt install nodejs npm
+# Ubuntu 24.04 ships Node 18, which is too old: install Node 20+ from nodejs.org first
 sudo npm install -g pnpm
 ```
 
@@ -39,33 +39,20 @@ cd "code source/frontend"
 pnpm install
 ```
 
-*(If using npm: `npm install`)*
+`pnpm install` may rewrite `pnpm-lock.yaml`, which is out of date (inherited from G1), so `--frozen-lockfile` fails.
+
+Recent pnpm versions stop with `ERR_PNPM_IGNORED_BUILDS` for the `sharp` package. This project does not need it (image optimisation is off), so refuse its build script and install again:
+
+```bash
+pnpm approve-builds '!sharp'
+pnpm install
+```
 
 ---
 
 ### 3. API URL Configuration
 
-The API client currently uses the backend URL hardcoded in `lib/api.ts`:
-
-```ts
-const API_BASE_URL = "http://localhost:5000/api/v1"
-```
-
-If the backend runs elsewhere, change that constant. Once the `NEXT_PUBLIC_API_URL`
-change is merged, create a `.env.local` file instead:
-
-```bash
-cp .env.example .env.local
-```
-*(On Windows: `copy .env.example .env.local`)*
-
-```env
-NEXT_PUBLIC_API_URL=http://localhost:5000/api/v1
-```
-
-| Variable | Description | Default |
-|---|---|---|
-| `NEXT_PUBLIC_API_URL` | Base URL pointing to the Flask backend API (only after the env-var change is merged) | `http://localhost:5000/api/v1` |
+The backend URL `http://localhost:5000/api/v1` is written in two files: `lib/api.ts` (`API_BASE_URL`) and `lib/axios.ts` (`baseURL`). If the backend runs elsewhere, change both.
 
 ---
 
@@ -76,7 +63,6 @@ Start the Next.js development server:
 ```bash
 pnpm dev
 ```
-*(Or `npm run dev`)*
 
 Open **`http://localhost:3000`** in your browser. The application supports fast hot-reloading for code edits.
 
@@ -84,7 +70,7 @@ Open **`http://localhost:3000`** in your browser. The application supports fast 
 
 ## 📦 Building for Production
 
-To create an optimized production build:
+**Known issue:** `pnpm build` currently fails while prerendering `/admin/settings` (`ReferenceError: AlertCircle is not defined`, a missing import inherited from G1). That page also fails under `pnpm dev`; the other pages checked load.
 
 ```bash
 pnpm build
@@ -100,18 +86,18 @@ The frontend is structured around Next.js App Router:
 ```
 frontend/
 ├── app/                  # App Router pages and layouts
-│   ├── admin/            # Admin dashboard, conflict manager, timetables
-│   ├── professor/        # Professor schedules and workload overview
-│   ├── student/          # Student weekly timetable view
-│   ├── login/            # Authentication login page
+│   ├── admin/            # Admin dashboard and management pages (conflicts: admin/schedules/)
+│   ├── professor/        # Professor dashboard and schedule
+│   ├── student/          # Student dashboard, courses and schedule
+│   ├── page.tsx          # Login page
 │   ├── globals.css       # Global styles & Tailwind directives
 │   └── layout.tsx        # Root layout
-├── components/           # Reusable UI components
-│   ├── ui/               # Core atomic UI elements (buttons, dialogs, inputs)
-│   ├── schedule/         # Timetable grid & slot viewers
-│   └── conflicts/        # Conflict resolution widgets
+├── components/           # Reusable UI components (calendars, sidebar, header)
+│   └── ui/               # Core atomic UI elements (buttons, dialogs, inputs)
 ├── lib/                  # Shared libraries & utilities
 │   ├── api.ts            # API client and request handlers
+│   ├── axios.ts          # Second API client used by several pages
+│   ├── session.ts        # Token storage and 401 handling
 │   └── utils.ts          # Styling & formatting helpers
 ├── public/               # Static assets & icons
 └── package.json          # Dependencies & scripts
@@ -122,13 +108,9 @@ frontend/
 ## 🛠️ Troubleshooting
 
 - **API Requests Fail (`ECONNREFUSED` or 404):**
-  Ensure the Flask backend is running on `http://localhost:5000` and that `API_BASE_URL` in `lib/api.ts` (or `NEXT_PUBLIC_API_URL` in `.env.local`, once supported) points to `http://localhost:5000/api/v1`.
+  Ensure the Flask backend is running on `http://localhost:5000` and that the URL in `lib/api.ts` and `lib/axios.ts` matches it.
 - **Port 3000 in Use:**
   Run the dev server on another port:
   ```bash
   pnpm dev -p 3001
-  ```
-- **Type Checking & Linting:**
-  ```bash
-  pnpm lint
   ```
