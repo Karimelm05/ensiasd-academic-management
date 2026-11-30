@@ -12,3 +12,5 @@ The original project was written by the G1 team. This file lists only OUR change
 | 6 | Input validation | `validators.py` + student, professor, classroom and session controllers (create, update, bulk import); invalid input answers 400 | bad data reached the database | Mostafa, Karim | #9 |
 | 7 | Conflict resolution fixed | one `resolve_conflict`, valid enum statuses, failed generation recorded, "Resolve manually" button accepted and always shown, deleting a schedule no longer breaks the conflict list | strategies never ran, resolved conflicts never disappeared | Mostafa, Karim | #11 |
 | 8 | Analytics | pandas service + GET /analytics/overview + heatmap script | no way to measure timetable quality | Mostafa, Karim | #12 |
+| 9 | Presentation | v2 deck in English (`presentations/presentation_v2.pptx`) and build script | G1's deck does not cover our changes | Mostafa, Karim | #6 |
+| 10 | Report sections | sections on validation, conflict resolution and analytics (`report/sections/mostafa.md`) | the report must explain what changed and why | Mostafa, Karim | #5 |
