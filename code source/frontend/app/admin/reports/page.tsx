@@ -142,7 +142,7 @@ export default function ReportsPage() {
                     <p className="text-sm text-muted-foreground mb-4">{report.description}</p>
                     <Button variant="outline" size="sm" className="gap-2 bg-transparent">
                       <FileText className="w-4 h-4" />
-                      Configurer
+                      Configure
                     </Button>
                   </div>
                 </div>
@@ -154,14 +154,14 @@ export default function ReportsPage() {
         {/* Recent Reports */}
         <Card>
           <CardHeader>
-            <CardTitle>Rapports Récents</CardTitle>
+            <CardTitle>Recent reports</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
               {[
-                { name: "Emploi_L3_Info_Semaine_2.pdf", date: "05/01/2025", size: "245 KB" },
-                { name: "Charges_Janvier_2025.xlsx", date: "04/01/2025", size: "128 KB" },
-                { name: "Planning_Dr_Benali.pdf", date: "03/01/2025", size: "89 KB" },
+                { name: "Timetable_CS_L3_Week_2.pdf", date: "05/01/2025", size: "245 KB" },
+                { name: "Workload_January_2025.xlsx", date: "04/01/2025", size: "128 KB" },
+                { name: "Schedule_Dr_Benali.pdf", date: "03/01/2025", size: "89 KB" },
               ].map((file, idx) => (
                 <div key={idx} className="flex items-center justify-between p-3 rounded-lg border">
                   <div className="flex items-center gap-3">

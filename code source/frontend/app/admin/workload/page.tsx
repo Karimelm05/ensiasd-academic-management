@@ -73,7 +73,7 @@ export default function WorkloadPage() {
 
   return (
     <div className="min-h-screen">
-      <DashboardHeader title="Charge de Travail" subtitle="Suivi des heures et contraintes des enseignants" />
+      <DashboardHeader title="Workload" subtitle="Track professor hours and constraints" />
 
       <div className="p-6 space-y-6">
         {/* Loading State */}
@@ -108,7 +108,7 @@ export default function WorkloadPage() {
                   <Clock className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Total Heures</p>
+                  <p className="text-sm text-muted-foreground">Total hours</p>
                   <p className="text-2xl font-bold">{totalHours.toFixed(1)}h</p>
                 </div>
               </div>
@@ -122,7 +122,7 @@ export default function WorkloadPage() {
                   <CheckCircle className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Enseignants</p>
+                  <p className="text-sm text-muted-foreground">Professors</p>
                   <p className="text-2xl font-bold">{professors.length}</p>
                 </div>
               </div>
@@ -136,9 +136,9 @@ export default function WorkloadPage() {
                   <AlertTriangle className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Surcharge</p>
+                  <p className="text-sm text-muted-foreground">Overloaded</p>
                   <p className="text-2xl font-bold">{overloadedProfs.length}</p>
-                  <p className="text-xs text-muted-foreground">enseignants</p>
+                  <p className="text-xs text-muted-foreground">professors</p>
                 </div>
               </div>
             </CardContent>
@@ -151,9 +151,9 @@ export default function WorkloadPage() {
                   <TrendingUp className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Proche Limite</p>
+                  <p className="text-sm text-muted-foreground">Near limit</p>
                   <p className="text-2xl font-bold">{nearLimitProfs.length}</p>
-                  <p className="text-xs text-muted-foreground">enseignants</p>
+                  <p className="text-xs text-muted-foreground">professors</p>
                 </div>
               </div>
             </CardContent>
@@ -163,36 +163,36 @@ export default function WorkloadPage() {
         {/* Constraints Info */}
         <Card>
           <CardHeader>
-            <CardTitle>Règles et Équivalences</CardTitle>
-            <CardDescription>Contraintes appliquées au calcul des heures</CardDescription>
+            <CardTitle>Rules and weights</CardTitle>
+            <CardDescription>Constraints applied to the hour calculation</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="p-4 rounded-lg bg-muted/50">
-                <h4 className="font-medium mb-2">Quotas par Type</h4>
+                <h4 className="font-medium mb-2">Quotas by type</h4>
                 <ul className="text-sm text-muted-foreground space-y-1">
                   <li>
-                    • Permanent: <strong>20h</strong> max/semaine
+                    • Permanent: <strong>20h</strong> max/week
                   </li>
                   <li>
-                    • Assistant: <strong>10h</strong> max/semaine
+                    • Assistant: <strong>10h</strong> max/week
                   </li>
                   <li>
-                    • Vacataire: <strong>Variable</strong>
+                    • Adjunct: <strong>Variable</strong>
                   </li>
                 </ul>
               </div>
               <div className="p-4 rounded-lg bg-muted/50">
-                <h4 className="font-medium mb-2">Équivalences</h4>
+                <h4 className="font-medium mb-2">Weights</h4>
                 <ul className="text-sm text-muted-foreground space-y-1">
                   <li>
-                    • 1h TD = <strong>1.5h</strong> cours
+                    • 1h tutorial = <strong>1.5h</strong> lecture
                   </li>
                   <li>
-                    • 10h TP = <strong>10h</strong> cours
+                    • 10h lab = <strong>10h</strong> lecture
                   </li>
                   <li>
-                    • Examen = <strong>2h</strong> forfait
+                    • Exam = <strong>2h</strong> flat
                   </li>
                 </ul>
               </div>
@@ -206,7 +206,7 @@ export default function WorkloadPage() {
                     • Assistant: <strong>35 DA</strong>/h
                   </li>
                   <li>
-                    • Vacataire: <strong>25 DA</strong>/h
+                    • Adjunct: <strong>25 DA</strong>/h
                   </li>
                 </ul>
               </div>
@@ -218,13 +218,13 @@ export default function WorkloadPage() {
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle>Détail par Enseignant</CardTitle>
+              <CardTitle>By professor</CardTitle>
               {mounted && (
                 <Tabs value={filter} onValueChange={(value) => setFilter(value as "all" | "overload" | "nearlimit")}>
                   <TabsList>
-                    <TabsTrigger value="all">Tous</TabsTrigger>
-                    <TabsTrigger value="overload">Surcharge</TabsTrigger>
-                    <TabsTrigger value="nearlimit">Proche limite</TabsTrigger>
+                    <TabsTrigger value="all">All</TabsTrigger>
+                    <TabsTrigger value="overload">Overloaded</TabsTrigger>
+                    <TabsTrigger value="nearlimit">Near limit</TabsTrigger>
                   </TabsList>
                 </Tabs>
               )}
@@ -241,12 +241,12 @@ export default function WorkloadPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Enseignant</TableHead>
+                  <TableHead>Professor</TableHead>
                   <TableHead>Type</TableHead>
-                  <TableHead>Heures</TableHead>
-                  <TableHead>Quota Atteint</TableHead>
+                  <TableHead>Hours</TableHead>
+                  <TableHead>Quota used</TableHead>
                   <TableHead>Max</TableHead>
-                  <TableHead>Statut</TableHead>
+                  <TableHead>Status</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -292,12 +292,12 @@ export default function WorkloadPage() {
                           {isOverload ? (
                             <Badge variant="destructive" className="gap-1">
                               <AlertTriangle className="w-3 h-3" />
-                              Surcharge
+                              Overloaded
                             </Badge>
                           ) : isNearLimit ? (
                             <Badge variant="outline" className="border-amber-500 text-amber-600 gap-1">
                               <Clock className="w-3 h-3" />
-                              Proche
+                              Near
                             </Badge>
                           ) : (
                             <Badge variant="outline" className="border-emerald-500 text-emerald-600 gap-1">

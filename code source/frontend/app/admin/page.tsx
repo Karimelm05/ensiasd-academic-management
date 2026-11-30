@@ -68,7 +68,7 @@ export default function AdminDashboard() {
       } catch (err: any) {
         if (!cancelled) {
           console.error("Error loading dashboard:", err)
-          setError(err?.message || "Erreur lors du chargement du tableau de bord")
+          setError(err?.message || "Could not load the dashboard")
         }
       } finally {
         if (!cancelled) {
@@ -92,11 +92,10 @@ export default function AdminDashboard() {
 
   // Convert recent schedules to update format
   const recentUpdates = recentSchedules.slice(0, 4).map((schedule, index) => {
-    const sessionTypeLabel = schedule.session_type === 'cours' ? 'Cours' : schedule.session_type === 'td' ? 'TD' : 'TP'
+    const sessionTypeLabel = schedule.session_type === 'cours' ? 'Lecture' : schedule.session_type === 'td' ? 'Tutorial' : 'Lab'
     return {
       id: schedule.id,
       icon: Calendar,
-      iconBg: schedule.session_type === 'cours' ? "bg-blue-100" : schedule.session_type === 'td' ? "bg-purple-100" : "bg-amber-100",
       iconColor: schedule.session_type === 'cours' ? "text-blue-600" : schedule.session_type === 'td' ? "text-purple-600" : "text-amber-600",
       title: `${sessionTypeLabel}: ${schedule.module_name || 'Module'} - ${schedule.room_name || 'Room TBA'}`,
       subtitle: `${schedule.professor_name || 'TBA'} • ${schedule.date}`,
@@ -126,23 +125,8 @@ export default function AdminDashboard() {
     }] : []),
   ]
 
-  const getAlertIcon = (type: string) => {
-    switch (type) {
-      case "error": return <AlertCircle className="w-4 h-4 text-red-600" />
-      case "warning": return <AlertTriangle className="w-4 h-4 text-amber-600" />
-      case "info": return <AlertCircle className="w-4 h-4 text-blue-600" />
-      default: return <AlertCircle className="w-4 h-4" />
-    }
-  }
-
-  const getAlertBg = (type: string) => {
-    switch (type) {
-      case "error": return "bg-red-50"
-      case "warning": return "bg-amber-50"
-      case "info": return "bg-blue-50"
-      default: return "bg-muted"
-    }
-  }
+  const alertDot = (type: string) =>
+    type === "error" ? "bg-red-500" : type === "warning" ? "bg-amber-500" : "bg-blue-500"
 
   return (
     <div className="min-h-screen bg-background">
@@ -173,47 +157,54 @@ export default function AdminDashboard() {
       )}
 
       {!loading && !error && (
-      <div className="p-4 lg:p-6 space-y-6 animate-fade-in">
+      <div className="mx-auto w-full max-w-[1600px] p-4 lg:p-6 space-y-6 animate-fade-in">
         {/* Stats Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
             title="Total Professors"
             value={loading ? "..." : dashboard?.statistics.total_professors ?? 0}
-            subtitle="Nombre total d'enseignants"
+            subtitle="Total number of professors"
             icon={Users}
             variant="primary"
           />
           <StatCard 
             title="Total Students" 
             value={loading ? "..." : dashboard?.statistics.total_students ?? 0} 
-            subtitle="Nombre total d'étudiants" 
+            subtitle="Total number of students" 
             icon={Users} 
             variant="success"
           />
           <StatCard
             title="Total Classrooms"
             value={loading ? "..." : dashboard?.statistics.total_classrooms ?? 0}
-            subtitle="Salles enregistrées"
+            subtitle="Registered rooms"
             icon={Building2}
             variant="default"
           />
-          <StatCard
-            title="Unresolved Conflicts"
-            value={loading ? "..." : dashboard?.unresolved_conflicts ?? 0}
-            subtitle="Conflits de planning"
-            icon={AlertTriangle}
-            variant={(dashboard?.unresolved_conflicts ?? 0) > 0 ? "warning" : "success"}
-          />
+          {/* The one accented stat card; it leads to the conflicts, on the timetables page */}
+          <Link
+            href="/admin/schedules"
+            className="group rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
+            <StatCard
+              title="Unresolved Conflicts"
+              value={loading ? "..." : dashboard?.unresolved_conflicts ?? 0}
+              subtitle="Scheduling conflicts"
+              icon={AlertTriangle}
+              variant="warning"
+              className="h-full border-amber-300 bg-amber-50 transition-colors group-hover:border-amber-500"
+            />
+          </Link>
         </div>
 
         {/* Main Content Grid */}
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
           {/* Recent Updates */}
           <div className="xl:col-span-2">
-            <Card className="border-border/50 shadow-sm">
+            <Card>
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-lg font-semibold">Recent Timetable Updates</CardTitle>
+                  <CardTitle className="text-base font-semibold">Recent Timetable Updates</CardTitle>
                   <Link href="/admin/logs">
                     <Button variant="ghost" size="sm" className="text-primary hover:text-primary/80 gap-1">
                       View All <ChevronRight className="w-4 h-4" />
@@ -222,14 +213,20 @@ export default function AdminDashboard() {
                 </div>
               </CardHeader>
               <CardContent className="space-y-1">
+                {recentUpdates.length === 0 && (
+                  <div className="py-6 text-center text-sm text-muted-foreground">
+                    <p>No timetable updates yet.</p>
+                    <Link href="/admin/schedules" className="mt-1 inline-block font-medium text-primary hover:underline">
+                      Go to timetables
+                    </Link>
+                  </div>
+                )}
                 {recentUpdates.map((update) => (
                   <div 
                     key={update.id} 
                     className="flex items-center gap-4 p-3 rounded-xl hover:bg-muted/50 transition-colors cursor-pointer group"
                   >
-                    <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0", update.iconBg)}>
-                      <update.icon className={cn("w-5 h-5", update.iconColor)} />
-                    </div>
+                    <update.icon className={cn("size-4 shrink-0", update.iconColor)} strokeWidth={1.5} aria-hidden="true" />
                     <div className="flex-1 min-w-0">
                       <p className="font-medium text-sm group-hover:text-primary transition-colors">{update.title}</p>
                       <p className="text-xs text-muted-foreground mt-0.5">{update.subtitle}</p>
@@ -243,26 +240,17 @@ export default function AdminDashboard() {
 
           {/* System Alerts */}
           <div>
-            <Card className="border-border/50 shadow-sm">
+            <Card>
               <CardHeader className="pb-3">
-                <CardTitle className="text-lg font-semibold">System Alerts</CardTitle>
+                <CardTitle className="text-base font-semibold">System Alerts</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3">
+              <CardContent>
                 {systemAlerts.map((alert) => (
-                  <div 
-                    key={alert.id} 
-                    className={cn(
-                      "p-3 rounded-xl border transition-colors",
-                      getAlertBg(alert.type),
-                      alert.type === "error" ? "border-red-200" : alert.type === "warning" ? "border-amber-200" : "border-blue-200"
-                    )}
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className="mt-0.5">{getAlertIcon(alert.type)}</div>
-                      <div>
-                        <p className="font-medium text-sm">{alert.title}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">{alert.description}</p>
-                      </div>
+                  <div key={alert.id} className="flex items-start gap-3 border-b py-3 last:border-b-0">
+                    <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", alertDot(alert.type))} aria-hidden="true" />
+                    <div>
+                      <p className="font-medium text-sm">{alert.title}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">{alert.description}</p>
                     </div>
                   </div>
                 ))}
@@ -274,19 +262,18 @@ export default function AdminDashboard() {
         {/* Alerts Section */}
         {!loading && conflicts.length > 0 && (
           <div className="grid grid-cols-1 gap-4">
-            <Card className="border-red-200/50 bg-gradient-to-br from-red-50/50 to-transparent shadow-sm">
+            <Card>
               <CardHeader className="pb-3">
-                <CardTitle className="text-lg flex items-center gap-2 text-red-700">
-                  <div className="w-8 h-8 rounded-lg bg-red-100 flex items-center justify-center">
-                    <AlertTriangle className="w-4 h-4" />
-                  </div>
+                <CardTitle className="flex items-center gap-2">
+                  <AlertTriangle className="size-4 text-red-700" strokeWidth={1.5} aria-hidden="true" />
                   Conflicts Detected
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-2">
+              <CardContent>
                 {conflicts.slice(0, 5).map((conflict) => (
-                  <div key={conflict.id} className="flex items-center justify-between p-3 bg-white rounded-xl border border-red-100 shadow-sm">
-                    <div>
+                  <div key={conflict.id} className="flex items-center justify-between gap-3 border-b py-3 last:border-b-0">
+                    <span className="size-2 shrink-0 rounded-full bg-red-500" aria-hidden="true" />
+                    <div className="min-w-0 flex-1">
                       <p className="font-medium text-sm">{conflict.module_name}</p>
                       <p className="text-xs text-muted-foreground">{conflict.conflict_reason}</p>
                       <p className="text-xs text-muted-foreground mt-1">
@@ -294,7 +281,7 @@ export default function AdminDashboard() {
                       </p>
                     </div>
                     <Link href={`/admin/schedules?highlight=${conflict.schedule_id}`}>
-                      <Button size="sm" variant="outline" className="bg-white hover:bg-red-50 hover:text-red-600 hover:border-red-200">
+                      <Button size="sm" variant="outline" className="bg-transparent">
                         View
                       </Button>
                     </Link>
@@ -317,9 +304,9 @@ export default function AdminDashboard() {
         {/* Calendar and Charts */}
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
           <div className="xl:col-span-2">
-            <Card className="border-border/50 shadow-sm">
+            <Card>
               <CardHeader>
-                <CardTitle>Schedule Overview</CardTitle>
+                <CardTitle className="text-base font-semibold">Schedule Overview</CardTitle>
               </CardHeader>
               <CardContent>
                 {loading ? (
@@ -338,7 +325,7 @@ export default function AdminDashboard() {
                                 schedule.session_type === 'td' ? 'border-purple-500 text-purple-600' :
                                 'border-amber-500 text-amber-600'
                               }>
-                                {schedule.session_type.toUpperCase()}
+                                {formatSessionType(schedule.session_type as any)}
                               </Badge>
                               <span className="font-medium text-sm">{schedule.module_name}</span>
                             </div>
@@ -351,8 +338,11 @@ export default function AdminDashboard() {
                     ))}
                   </div>
                 ) : (
-                  <div className="text-center py-12 text-muted-foreground">
-                    No scheduled sessions for the next 7 days
+                  <div className="py-8 text-center text-sm text-muted-foreground">
+                    <p>No scheduled sessions for the next 7 days.</p>
+                    <Link href="/admin/schedules" className="mt-1 inline-block font-medium text-primary hover:underline">
+                      Generate a timetable
+                    </Link>
                   </div>
                 )}
               </CardContent>

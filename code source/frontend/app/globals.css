@@ -91,7 +91,8 @@
 
 @theme inline {
   --font-sans: 'Geist', 'Geist Fallback';
-  --font-mono: 'Geist Mono', 'Geist Mono Fallback';
+  /* one family everywhere: codes and logs use it too */
+  --font-mono: 'Geist', 'Geist Fallback';
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -136,6 +137,11 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
+  }
+  /* figures line up in cards and tables */
+  table,
+  [data-slot='card'] {
+    font-variant-numeric: tabular-nums;
   }
 }
 

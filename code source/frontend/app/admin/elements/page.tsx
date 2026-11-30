@@ -58,7 +58,7 @@ export default function ElementsPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!name || !code) {
-      setError("Le nom et le code de l'élément sont obligatoires.")
+      setError("The element name and code are required.")
       return
     }
 
@@ -83,7 +83,7 @@ export default function ElementsPage() {
       setDescription("")
     } catch (err: any) {
       console.error("Failed to create element:", err)
-      setError(err?.message || "Erreur lors de la création de l'élément.")
+      setError(err?.message || "Could not create the element.")
     } finally {
       setSubmitting(false)
     }
@@ -93,7 +93,7 @@ export default function ElementsPage() {
     <div className="min-h-screen bg-background">
       <DashboardHeader
         title="Elements"
-        subtitle="Gérer les éléments de modules"
+        subtitle="Manage module elements"
       />
 
       <div className="p-4 lg:p-6 space-y-6 animate-fade-in">
@@ -117,9 +117,9 @@ export default function ElementsPage() {
           <CardContent className="p-6 space-y-6">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div>
-                <h2 className="text-lg font-semibold">Créer un nouvel élément</h2>
+                <h2 className="text-lg font-semibold">Create a new element</h2>
                 <p className="text-sm text-muted-foreground">
-                  Les éléments peuvent être associés à des modules.
+                  Elements can be attached to modules.
                 </p>
               </div>
             </div>
@@ -137,7 +137,7 @@ export default function ElementsPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="name">Nom de l&apos;élément *</Label>
+                  <Label htmlFor="name">Element name *</Label>
                   <Input
                     id="name"
                     placeholder="Data Structures Theory"
@@ -152,7 +152,7 @@ export default function ElementsPage() {
                 <Label htmlFor="description">Description</Label>
                 <Textarea
                   id="description"
-                  placeholder="Description de l'élément"
+                  placeholder="Element description"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   rows={3}
@@ -171,10 +171,10 @@ export default function ElementsPage() {
                   {submitting ? (
                     <>
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Enregistrement...
+                      Saving...
                     </>
                   ) : (
-                    "Créer l'élément"
+                    "Create element"
                   )}
                 </Button>
               </div>
@@ -187,13 +187,13 @@ export default function ElementsPage() {
           <CardContent className="p-4 space-y-4">
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
               <div>
-                <h2 className="text-sm font-semibold">Éléments existants</h2>
+                <h2 className="text-sm font-semibold">Existing elements</h2>
                 <p className="text-xs text-muted-foreground">
-                  Liste de tous les éléments disponibles.
+                  All available elements.
                 </p>
               </div>
               <Input
-                placeholder="Rechercher par code ou nom..."
+                placeholder="Search by code or name..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full md:w-80"
@@ -205,7 +205,7 @@ export default function ElementsPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Code</TableHead>
-                    <TableHead>Nom</TableHead>
+                    <TableHead>Name</TableHead>
                     <TableHead>Description</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
@@ -215,13 +215,13 @@ export default function ElementsPage() {
                     <TableRow>
                       <TableCell colSpan={4} className="text-center py-6 text-muted-foreground">
                         <Loader2 className="w-5 h-5 mr-2 inline-block animate-spin" />
-                        Chargement des éléments...
+                        Loading elements...
                       </TableCell>
                     </TableRow>
                   ) : filteredElements.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={4} className="text-center py-6 text-muted-foreground">
-                        Aucun élément
+                        No elements
                       </TableCell>
                     </TableRow>
                   ) : (

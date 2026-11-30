@@ -58,7 +58,7 @@ export default function AcademicSessionsPage() {
         setActiveSession(active)
       } catch (err) {
         console.error("Failed to load academic sessions:", err)
-        setError("Impossible de charger les sessions académiques.")
+        setError("Could not load the academic sessions.")
       } finally {
         setLoading(false)
       }
@@ -80,7 +80,7 @@ export default function AcademicSessionsPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!name) {
-      setError("Le nom de la session est obligatoire.")
+      setError("The session name is required.")
       return
     }
 
@@ -113,7 +113,7 @@ export default function AcademicSessionsPage() {
       setSendNotification(true)
     } catch (err: any) {
       console.error("Failed to create academic session:", err)
-      setError(err?.message || "Erreur lors de la création de la session.")
+      setError(err?.message || "Could not create the session.")
     } finally {
       setSubmitting(false)
     }
@@ -130,12 +130,12 @@ export default function AcademicSessionsPage() {
       setActiveSession(active)
     } catch (err: any) {
       console.error("Failed to set active session:", err)
-      alert(err?.message || "Impossible d'activer cette session.")
+      alert(err?.message || "Could not activate this session.")
     }
   }
 
   async function handleDelete(sessionId: number) {
-    if (!confirm("Supprimer cette session académique ?")) return
+    if (!confirm("Delete this academic session?")) return
     try {
       await deleteAcademicSession(sessionId)
       const [allSessions, active] = await Promise.all([
@@ -146,15 +146,15 @@ export default function AcademicSessionsPage() {
       setActiveSession(active && active.id === sessionId ? null : active)
     } catch (err: any) {
       console.error("Failed to delete academic session:", err)
-      alert(err?.message || "Erreur lors de la suppression.")
+      alert(err?.message || "Could not delete it.")
     }
   }
 
   return (
     <div className="min-h-screen bg-background">
       <DashboardHeader
-        title="Sessions académiques"
-        subtitle="Créer, activer et gérer les sessions académiques."
+        title="Academic Sessions"
+        subtitle="Create, activate and manage academic sessions."
       />
 
       <div className="p-4 lg:p-6 space-y-6 animate-fade-in">
@@ -167,7 +167,7 @@ export default function AcademicSessionsPage() {
               </div>
               <div>
                 <div className="text-2xl font-bold">{loading ? "..." : sessions.length}</div>
-                <div className="text-sm text-muted-foreground">Sessions totales</div>
+                <div className="text-sm text-muted-foreground">Total sessions</div>
               </div>
             </CardContent>
           </Card>
@@ -177,18 +177,18 @@ export default function AcademicSessionsPage() {
                 <Loader2 className="w-5 h-5 animate-spin-slow" />
               </div>
               <div>
-                <div className="text-sm text-muted-foreground">Session active</div>
+                <div className="text-sm text-muted-foreground">Active session</div>
                 <div className="text-lg font-semibold">
-                  {activeSession ? activeSession.name : loading ? "..." : "Aucune"}
+                  {activeSession ? activeSession.name : loading ? "..." : "None"}
                 </div>
               </div>
             </CardContent>
           </Card>
           <Card className="border-border/50 shadow-sm card-hover">
             <CardContent className="p-4">
-              <div className="text-sm text-muted-foreground mb-1">Filtrer</div>
+              <div className="text-sm text-muted-foreground mb-1">Filter</div>
               <Input
-                placeholder="Rechercher par nom, année ou date..."
+                placeholder="Search by name, year or date..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -201,10 +201,10 @@ export default function AcademicSessionsPage() {
           <CardContent className="p-6 space-y-6">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div>
-                <h2 className="text-lg font-semibold">Créer une session académique</h2>
+                <h2 className="text-lg font-semibold">Create an academic session</h2>
                 <p className="text-sm text-muted-foreground">
-                  Définissez le nom, l&apos;année académique et les dates. Vous pouvez activer la session dès sa
-                  création.
+                  Set the name, academic year and dates. You can activate the session as soon as it is
+                  created.
                 </p>
               </div>
             </div>
@@ -212,17 +212,17 @@ export default function AcademicSessionsPage() {
             <form onSubmit={handleSubmit} className="space-y-5">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="name">Nom *</Label>
+                  <Label htmlFor="name">Name *</Label>
                   <Input
                     id="name"
-                    placeholder="Automne 2025"
+                    placeholder="Autumn 2025"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     required
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="academicYear">Année académique</Label>
+                  <Label htmlFor="academicYear">Academic year</Label>
                   <Input
                     id="academicYear"
                     placeholder="2025-2026"
@@ -234,7 +234,7 @@ export default function AcademicSessionsPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Date de début</Label>
+                  <Label>Start date</Label>
                   <Input
                     type="date"
                     value={startDate}
@@ -242,7 +242,7 @@ export default function AcademicSessionsPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Date de fin</Label>
+                  <Label>End date</Label>
                   <Input
                     type="date"
                     value={endDate}
@@ -256,10 +256,10 @@ export default function AcademicSessionsPage() {
                   <Switch checked={isActive} onCheckedChange={setIsActive} id="is-active" />
                   <div>
                     <Label htmlFor="is-active" className="cursor-pointer">
-                      Activer cette session
+                      Activate this session
                     </Label>
                     <p className="text-xs text-muted-foreground">
-                      Rend cette session active et désactive les autres.
+                      Makes this session active and deactivates the others.
                     </p>
                   </div>
                 </div>
@@ -271,10 +271,10 @@ export default function AcademicSessionsPage() {
                   />
                   <div>
                     <Label htmlFor="send-notification" className="cursor-pointer">
-                      Envoyer une notification
+                      Send a notification
                     </Label>
                     <p className="text-xs text-muted-foreground">
-                      Informe les utilisateurs qu&apos;une nouvelle session est créée.
+                      Tells users that a new session was created.
                     </p>
                   </div>
                 </div>
@@ -292,12 +292,12 @@ export default function AcademicSessionsPage() {
                   {submitting ? (
                     <>
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Enregistrement...
+                      Saving...
                     </>
                   ) : (
                     <>
                       <Plus className="w-4 h-4 mr-2" />
-                      Créer la session
+                      Create session
                     </>
                   )}
                 </Button>
@@ -310,19 +310,19 @@ export default function AcademicSessionsPage() {
         <Card className="border-border/50 shadow-sm">
           <CardContent className="p-4 space-y-4">
             <div>
-              <h2 className="text-sm font-semibold">Sessions existantes</h2>
-              <p className="text-xs text-muted-foreground">CRUD complet via /academic-sessions.</p>
+              <h2 className="text-sm font-semibold">Existing sessions</h2>
+              <p className="text-xs text-muted-foreground">Managed through /academic-sessions.</p>
             </div>
 
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Nom</TableHead>
-                    <TableHead>Année</TableHead>
-                    <TableHead>Début</TableHead>
-                    <TableHead>Fin</TableHead>
-                    <TableHead>Statut</TableHead>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Year</TableHead>
+                    <TableHead>Start</TableHead>
+                    <TableHead>End</TableHead>
+                    <TableHead>Status</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -331,13 +331,13 @@ export default function AcademicSessionsPage() {
                     <TableRow>
                       <TableCell colSpan={6} className="text-center py-6 text-muted-foreground">
                         <Loader2 className="w-5 h-5 mr-2 inline-block animate-spin" />
-                        Chargement des sessions...
+                        Loading sessions...
                       </TableCell>
                     </TableRow>
                   ) : filteredSessions.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={6} className="text-center py-6 text-muted-foreground">
-                        Aucune session
+                        No sessions
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -361,7 +361,7 @@ export default function AcademicSessionsPage() {
                               variant="outline"
                               onClick={() => handleSetActive(s.id)}
                             >
-                              Activer
+                              Activate
                             </Button>
                           )}
                           <Button

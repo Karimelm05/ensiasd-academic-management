@@ -62,7 +62,7 @@ export default function LoginPage() {
           throw new ApiError("Cannot store the session: browser storage is blocked", 500)
         }
         toast({
-          title: "Connexion réussie",
+          title: "Login successful",
           description: `Welcome ${response.professor.name || email}`,
         })
         router.push("/professor")
@@ -71,7 +71,7 @@ export default function LoginPage() {
           throw new ApiError("Cannot store the session: browser storage is blocked", 500)
         }
         toast({
-          title: "Connexion réussie",
+          title: "Login successful",
           description: `Welcome ${response.student.name || email}`,
         })
         router.push("/student")
@@ -98,45 +98,44 @@ export default function LoginPage() {
   ] as const
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/50 to-indigo-100/50 flex items-center justify-center p-4">
+    <main className="min-h-screen bg-muted flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         {/* Logo */}
-        <div className="text-center mb-8 animate-fade-in">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary shadow-lg shadow-primary/25 mb-4">
-            <GraduationCap className="w-8 h-8 text-primary-foreground" />
+        <div className="flex flex-col items-center gap-4 text-center mb-6">
+          <div className="inline-flex items-center justify-center size-12 rounded-xl bg-primary">
+            <GraduationCap className="size-6 text-primary-foreground" strokeWidth={1.5} aria-hidden="true" />
           </div>
-          <h1 className="text-xl font-bold text-foreground">Intelligent timetable management</h1>
+          <h1 className="text-xl font-semibold text-foreground">Intelligent timetable management</h1>
         </div>
 
-        <Card className="shadow-xl shadow-slate-200/50 border-0 backdrop-blur-sm bg-white/80 animate-fade-in">
-          <CardHeader className="text-center pb-2 pt-8">
-            <CardTitle className="text-2xl font-bold">Welcome Back</CardTitle>
+        <Card className="animate-fade-in">
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl font-semibold">Welcome Back</CardTitle>
             <CardDescription className="text-muted-foreground">Sign in to continue to your dashboard.</CardDescription>
           </CardHeader>
-          <CardContent className="p-6 pt-4">
+          <CardContent>
             {/* Role Selection */}
-            <div className="grid grid-cols-3 gap-3 mb-6">
+            <div className="grid grid-cols-3 gap-2 mb-6">
               {roles.map((role) => (
                 <button
                   key={role.id}
                   type="button"
                   onClick={() => setSelectedRole(role.id)}
-                  className={`p-4 rounded-xl border-2 transition-all duration-200 text-center group ${
-                    selectedRole === role.id 
-                      ? "border-primary bg-primary/5 shadow-md shadow-primary/10" 
-                      : "border-border/50 hover:border-primary/30 hover:bg-muted/50"
+                  aria-pressed={selectedRole === role.id}
+                  className={`flex flex-col items-center gap-2 px-2 py-3 rounded-lg border text-center transition-colors group outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+                    selectedRole === role.id
+                      ? "border-primary bg-primary/5 ring-1 ring-primary"
+                      : "border-border hover:bg-muted"
                   }`}
                 >
-                  <div className={`w-10 h-10 mx-auto mb-2 rounded-xl flex items-center justify-center transition-all ${
-                    selectedRole === role.id 
-                      ? "bg-primary text-primary-foreground" 
-                      : "bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary"
-                  }`}>
-                    <role.icon className="w-5 h-5" />
-                  </div>
-                  <span className={`text-xs font-medium transition-colors ${
-                    selectedRole === role.id 
-                      ? "text-primary" 
+                  <role.icon
+                    className={`size-5 ${selectedRole === role.id ? "text-primary" : "text-muted-foreground"}`}
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
+                  <span className={`text-xs font-medium ${
+                    selectedRole === role.id
+                      ? "text-foreground"
                       : "text-muted-foreground group-hover:text-foreground"
                   }`}>
                     {role.label}
@@ -154,14 +153,14 @@ export default function LoginPage() {
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="h-11 bg-muted/30 border-border/50 focus:border-primary focus:ring-primary/20 transition-all"
+                  className="h-11"
                 />
               </div>
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="password" className="text-sm font-medium">Password</Label>
-                  <a href="#" className="text-sm text-primary hover:text-primary/80 transition-colors font-medium">
+                  <a href="#" className="text-sm text-primary font-medium rounded-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
                     Forgot Password?
                   </a>
                 </div>
@@ -172,28 +171,30 @@ export default function LoginPage() {
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="h-11 bg-muted/30 border-border/50 focus:border-primary focus:ring-primary/20 transition-all pr-10"
+                    className="h-11 pr-12"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                    aria-label="Show password"
+                    aria-pressed={showPassword}
+                    className="absolute right-1 top-1/2 -translate-y-1/2 inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    {showPassword ? <EyeOff className="size-4" strokeWidth={1.5} /> : <Eye className="size-4" strokeWidth={1.5} />}
                   </button>
                 </div>
               </div>
 
               {error && (
-                <div className="flex items-center gap-2 text-red-600 text-sm bg-red-50 border border-red-100 p-3 rounded-md">
-                  <AlertCircle className="w-4 h-4" />
+                <div role="alert" className="flex items-center gap-2 text-red-700 text-sm bg-red-50 border border-red-200 p-3 rounded-lg">
+                  <AlertCircle className="size-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                   <span>{error}</span>
                 </div>
               )}
 
               <Button 
                 type="submit" 
-                className="w-full h-11 text-base font-medium shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 transition-all duration-200" 
+                className="w-full h-11 text-base font-medium" 
                 disabled={!selectedRole || isLoading || !email || !password}
               >
                 {isLoading ? (
@@ -209,10 +210,10 @@ export default function LoginPage() {
           </CardContent>
         </Card>
 
-        <p className="text-center text-sm text-muted-foreground mt-8">
+        <p className="text-center text-sm text-muted-foreground mt-6">
           © 2024 University Name. All rights reserved.
         </p>
       </div>
-    </div>
+    </main>
   )
 }

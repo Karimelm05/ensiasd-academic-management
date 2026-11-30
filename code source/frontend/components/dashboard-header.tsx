@@ -1,6 +1,6 @@
 "use client"
 
-import { Bell, Search, Moon, Sun, Menu } from "lucide-react"
+import { Bell, Search, Menu } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
@@ -11,7 +11,8 @@ import { useSidebar } from "@/components/ui/sidebar"
 import { cn } from "@/lib/utils"
 import { adminLogout } from "@/lib/api"
 import { clearSession } from "@/lib/session"
-import { useRouter } from "next/navigation"
+import Link from "next/link"
+import { usePathname, useRouter } from "next/navigation"
 
 interface DashboardHeaderProps {
   title: string
@@ -28,11 +29,11 @@ export function DashboardHeader({
   userName = "Dr. Eleanor Vance",
   userRole = "Administrator"
 }: DashboardHeaderProps) {
-  const [isDark, setIsDark] = useState(false)
   const [mounted, setMounted] = useState(false)
   const { toggleSidebar } = useSidebar()
 
   const router = useRouter()
+  const pathname = usePathname()
   const [user, setUser] = useState<{ name: string, role: string } | null>(null)
 
   useEffect(() => {
@@ -63,7 +64,8 @@ export function DashboardHeader({
   const displayRole = user?.role || userRole
 
   return (
-    <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-xl border-b border-border/40">
+    <>
+    <header className="sticky top-0 z-30 bg-background border-b border-border">
       <div className="flex items-center justify-between h-16 px-4 lg:px-6">
         {/* Left side - Mobile menu & Search */}
         <div className="flex items-center gap-4 flex-1">
@@ -72,15 +74,17 @@ export function DashboardHeader({
             size="icon"
             className="md:hidden text-muted-foreground"
             onClick={toggleSidebar}
+            aria-label="Menu"
           >
             <Menu className="w-5 h-5" />
           </Button>
 
           <div className="relative hidden sm:block flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
             <Input
               placeholder="Search..."
-              className="pl-10 h-10 bg-muted/40 border-border/50 focus:bg-background focus:border-primary/50 transition-all w-full rounded-xl"
+              aria-label="Search"
+              className="pl-9 h-9 w-full bg-muted/60"
             />
           </div>
         </div>
@@ -88,32 +92,22 @@ export function DashboardHeader({
         {/* Right side - Actions */}
         <div className="flex items-center gap-2 lg:gap-3">
           {/* Mobile Search */}
-          <Button variant="ghost" size="icon" className="sm:hidden text-muted-foreground">
+          <Button variant="ghost" size="icon" className="sm:hidden text-muted-foreground" aria-label="Search">
             <Search className="w-5 h-5" />
-          </Button>
-
-          {/* Theme Toggle */}
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setIsDark(!isDark)}
-            className="text-muted-foreground hover:text-foreground hover:bg-muted/70 rounded-xl hidden lg:flex"
-          >
-            {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
           </Button>
 
           {/* User Profile */}
           {mounted ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="flex items-center gap-3 pl-3 pr-1 py-1 rounded-xl hover:bg-muted/70 transition-colors">
+                <button className="flex items-center gap-3 pl-3 pr-1 py-1 rounded-lg transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
                   <div className="hidden lg:block text-right">
-                    <p className="text-sm font-semibold leading-none">{displayName}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">{displayRole}</p>
+                    <p className="text-sm font-medium leading-none">{displayName}</p>
+                    <p className="text-xs text-muted-foreground mt-1">{displayRole}</p>
                   </div>
-                  <Avatar className="h-9 w-9 border-2 border-primary/20">
+                  <Avatar className="size-9 border border-border">
                     <AvatarImage src="/avatars/user.jpg" />
-                    <AvatarFallback className="bg-primary/10 text-primary font-semibold text-sm">
+                    <AvatarFallback className="bg-muted text-foreground font-medium text-sm">
                       {displayName.split(" ").map(n => n[0]).join("")}
                     </AvatarFallback>
                   </Avatar>
@@ -122,9 +116,15 @@ export function DashboardHeader({
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuLabel>My Account</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>Profile</DropdownMenuItem>
-                <DropdownMenuItem>Settings</DropdownMenuItem>
-                <DropdownMenuSeparator />
+                {/* Only the admin area has a settings page; there is no profile page. */}
+                {pathname.startsWith("/admin") && (
+                  <>
+                    <DropdownMenuItem asChild>
+                      <Link href="/admin/settings">Settings</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                  </>
+                )}
                 <DropdownMenuItem onClick={async () => {
                 try {
                   // Best-effort call to backend logout for admins
@@ -139,14 +139,14 @@ export function DashboardHeader({
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <button className="flex items-center gap-3 pl-3 pr-1 py-1 rounded-xl hover:bg-muted/70 transition-colors">
+            <button className="flex items-center gap-3 pl-3 pr-1 py-1 rounded-lg transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
               <div className="hidden lg:block text-right">
-                <p className="text-sm font-semibold leading-none">{userName}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">{userRole}</p>
+                <p className="text-sm font-medium leading-none">{userName}</p>
+                <p className="text-xs text-muted-foreground mt-1">{userRole}</p>
               </div>
-              <Avatar className="h-9 w-9 border-2 border-primary/20">
+              <Avatar className="size-9 border border-border">
                 <AvatarImage src="/avatars/user.jpg" />
-                <AvatarFallback className="bg-primary/10 text-primary font-semibold text-sm">
+                <AvatarFallback className="bg-muted text-foreground font-medium text-sm">
                   {userName.split(" ").map(n => n[0]).join("")}
                 </AvatarFallback>
               </Avatar>
@@ -155,11 +155,13 @@ export function DashboardHeader({
         </div>
       </div>
 
-      {/* Page Title - Below the main header */}
-      <div className="px-4 lg:px-6 py-4 border-t border-border/30 bg-background/50">
-        <h1 className="text-2xl font-bold text-foreground">{title}</h1>
+    </header>
+
+      {/* Page title: scrolls with the page so only the toolbar stays fixed */}
+      <div className="px-4 lg:px-6 pt-6">
+        <h1 className="text-2xl font-semibold text-foreground">{title}</h1>
         {subtitle && <p className="text-sm text-muted-foreground mt-1">{subtitle}</p>}
       </div>
-    </header>
+    </>
   )
 }

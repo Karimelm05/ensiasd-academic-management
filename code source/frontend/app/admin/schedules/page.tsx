@@ -988,7 +988,7 @@ export default function TimetablePage() {
                 <AlertTitle className="text-green-800 font-semibold">Perfect Timetable Generated!</AlertTitle>
                 <AlertDescription className="text-green-700">
                   This timetable was generated using the Advanced OR-Tools CP-SAT solver with <strong>zero conflicts</strong>. 
-                  All constraints including Cours→TD sequencing, TP group alternation, teacher availability, and classroom optimization were satisfied.
+                  All constraints including lecture→tutorial sequencing, lab group alternation, teacher availability, and classroom optimization were satisfied.
                 </AlertDescription>
               </Alert>
             )}

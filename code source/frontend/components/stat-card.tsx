@@ -17,60 +17,46 @@ interface StatCardProps {
 }
 
 export function StatCard({ title, value, subtitle, icon: Icon, trend, variant = "default", className }: StatCardProps) {
-  const iconContainerStyles = {
-    default: "bg-slate-100 text-slate-600",
-    primary: "bg-primary/10 text-primary",
-    success: "bg-emerald-50 text-emerald-600",
-    warning: "bg-amber-50 text-amber-600",
-    danger: "bg-red-50 text-red-600",
-  }
-
-  const trendStyles = {
-    positive: "text-emerald-600 bg-emerald-50",
-    negative: "text-red-600 bg-red-50",
+  // Only warning and danger colour the icon: there the colour carries meaning.
+  const iconStyles = {
+    default: "text-muted-foreground",
+    primary: "text-muted-foreground",
+    success: "text-muted-foreground",
+    warning: "text-amber-700",
+    danger: "text-red-700",
   }
 
   return (
-    <Card className={cn(
-      "overflow-hidden border-border/50 shadow-sm hover:shadow-md transition-all duration-200 card-hover",
-      className
-    )}>
-      <CardContent className="p-5">
-        <div className="flex items-start justify-between">
-          <div className="space-y-2 flex-1">
-            <p className="text-sm font-medium text-muted-foreground">{title}</p>
-            <div className="flex items-baseline gap-2">
-              <p className="text-3xl font-bold tracking-tight">{value}</p>
-              {trend && (
-                <span className={cn(
-                  "inline-flex items-center gap-0.5 text-xs font-medium px-1.5 py-0.5 rounded-md",
-                  trend.value >= 0 ? trendStyles.positive : trendStyles.negative
-                )}>
-                  {trend.value >= 0 ? (
-                    <TrendingUp className="w-3 h-3" />
-                  ) : (
-                    <TrendingDown className="w-3 h-3" />
-                  )}
-                  {trend.value >= 0 ? "+" : ""}{trend.value}%
-                </span>
-              )}
-            </div>
-            {subtitle && (
-              <p className={cn(
-                "text-sm",
-                trend ? (trend.value >= 0 ? "text-emerald-600" : "text-red-600") : "text-muted-foreground"
-              )}>
-                {trend && (trend.value >= 0 ? "↑ " : "↓ ")}{subtitle}
-              </p>
-            )}
-          </div>
-          <div className={cn(
-            "p-3 rounded-xl flex-shrink-0",
-            iconContainerStyles[variant]
-          )}>
-            <Icon className="w-6 h-6" />
-          </div>
+    <Card className={cn("gap-0 py-0", className)}>
+      <CardContent className="flex flex-col gap-2 p-5">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-sm text-muted-foreground">{title}</p>
+          <Icon className={cn("size-4 shrink-0", iconStyles[variant])} strokeWidth={1.5} aria-hidden="true" />
         </div>
+        <div className="flex items-baseline gap-2">
+          <p className="text-3xl font-semibold leading-none tabular-nums">{value}</p>
+          {trend && (
+            <span className={cn(
+              "inline-flex items-center gap-1 text-xs font-medium tabular-nums",
+              trend.value >= 0 ? "text-emerald-700" : "text-red-700"
+            )}>
+              {trend.value >= 0 ? (
+                <TrendingUp className="size-3" aria-hidden="true" />
+              ) : (
+                <TrendingDown className="size-3" aria-hidden="true" />
+              )}
+              {trend.value >= 0 ? "+" : ""}{trend.value}%
+            </span>
+          )}
+        </div>
+        {subtitle && (
+          <p className={cn(
+            "text-sm",
+            trend ? (trend.value >= 0 ? "text-emerald-700" : "text-red-700") : "text-muted-foreground"
+          )}>
+            {trend && (trend.value >= 0 ? "↑ " : "↓ ")}{subtitle}
+          </p>
+        )}
       </CardContent>
     </Card>
   )

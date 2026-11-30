@@ -25,11 +25,11 @@ export default function ProfessorLayout({ children }: { children: React.ReactNod
       <div className="min-h-screen flex w-full bg-muted/30">
         <AppSidebar
           role="professor"
-          userName={user?.name || "Enseignant"}
+          userName={user?.name || "Professor"}
           userEmail={user?.email || "professor@university.edu"}
         />
-        <SidebarInset className="flex-1">
-          <main className="flex-1">{children}</main>
+        <SidebarInset className="min-w-0 flex-1">
+          <div className="flex-1">{children}</div>
         </SidebarInset>
       </div>
     </SidebarProvider>

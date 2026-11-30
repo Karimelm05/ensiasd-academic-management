@@ -135,13 +135,13 @@ export default function ModulesPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!name || !majorId) {
-      setError("Le nom du module et la filière sont obligatoires.")
+      setError("The module name and major are required.")
       return
     }
     if (hasElement) {
       const hasEmptyElement = elementForms.some(form => !form.elementId)
       if (hasEmptyElement) {
-        setError("Veuillez sélectionner un élément pour chaque entrée.")
+        setError("Select an element for each entry.")
         return
       }
     }
@@ -152,7 +152,7 @@ export default function ModulesPage() {
     try {
       const creditsValue = credits ? Number(credits) : undefined
 
-      // 1) Créer le module
+      // 1) Create module
       const moduleRes = await createModule({
         name,
         code: code || undefined,
@@ -222,7 +222,7 @@ export default function ModulesPage() {
       setTpProfessorId("")
     } catch (err: any) {
       console.error("Failed to create module:", err)
-      setError(err?.message || "Erreur lors de la création du module.")
+      setError(err?.message || "Could not create the module.")
     } finally {
       setSubmitting(false)
     }
@@ -244,7 +244,7 @@ export default function ModulesPage() {
     <div className="min-h-screen bg-background">
       <DashboardHeader
         title="Modules & Elements"
-        subtitle="Créer des modules et définir leurs volumes horaires et éléments."
+        subtitle="Create modules and set their hours and elements."
       />
 
       <div className="p-4 lg:p-6 space-y-6 animate-fade-in">
@@ -270,7 +270,7 @@ export default function ModulesPage() {
                 <div className="text-2xl font-bold text-emerald-600">
                   {loading ? "..." : majors.length}
                 </div>
-                <div className="text-sm text-muted-foreground">Majors (Filières)</div>
+                <div className="text-sm text-muted-foreground">Majors</div>
               </div>
             </CardContent>
           </Card>
@@ -283,7 +283,7 @@ export default function ModulesPage() {
                 <div className="text-2xl font-bold text-blue-600">
                   {loading ? "..." : elements.length}
                 </div>
-                <div className="text-sm text-muted-foreground">Éléments disponibles</div>
+                <div className="text-sm text-muted-foreground">Available elements</div>
               </div>
             </CardContent>
           </Card>
@@ -294,9 +294,9 @@ export default function ModulesPage() {
           <CardContent className="p-6 space-y-6">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div>
-                <h2 className="text-lg font-semibold">Créer un nouveau module</h2>
+                <h2 className="text-lg font-semibold">Create a new module</h2>
                 <p className="text-sm text-muted-foreground">
-                  Remplissez les informations du module, puis définissez les heures et l'éventuel élément associé.
+                  Fill in the module details, then set the hours and any attached element.
                 </p>
               </div>
             </div>
@@ -314,7 +314,7 @@ export default function ModulesPage() {
                   />
                 </div>
                 <div className="space-y-2 md:col-span-2">
-                  <Label htmlFor="name">Nom du module *</Label>
+                  <Label htmlFor="name">Module name *</Label>
                   <Input
                     id="name"
                     placeholder="Data Structures"
@@ -327,10 +327,10 @@ export default function ModulesPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="space-y-2">
-                  <Label>Filière (Major) *</Label>
+                  <Label>Major *</Label>
                   <Select value={majorId} onValueChange={setMajorId}>
                     <SelectTrigger className="h-10" suppressHydrationWarning>
-                      <SelectValue placeholder="Choisir une filière" />
+                      <SelectValue placeholder="Choose a major" />
                     </SelectTrigger>
                     <SelectContent suppressHydrationWarning>
                       {majors.map((m) => (
@@ -349,7 +349,7 @@ export default function ModulesPage() {
                       onCheckedChange={(v) => setHasElement(v)}
                     />
                     <Label htmlFor="has-element" className="cursor-pointer">
-                      Ce module a plusieurs éléments
+                      This module has several elements
                     </Label>
                   </div>
                 </div>
@@ -360,14 +360,14 @@ export default function ModulesPage() {
                   <Label>Description</Label>
                   <Textarea
                     id="description"
-                    placeholder="Description du module"
+                    placeholder="Module description"
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     rows={3}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Crédits</Label>
+                  <Label>Credits</Label>
                   <Input
                     id="credits"
                     type="number"
@@ -384,7 +384,7 @@ export default function ModulesPage() {
                 <div className="border rounded-lg p-4 space-y-4 bg-muted/40">
                   <div className="flex items-center justify-between">
                     <p className="text-sm font-medium">
-                      Ce module a plusieurs éléments. Sélectionnez les éléments existants.
+                      This module has several elements. Select the existing elements.
                     </p>
                     <Button
                       type="button"
@@ -393,22 +393,22 @@ export default function ModulesPage() {
                       onClick={addElementForm}
                     >
                       <Plus className="w-4 h-4 mr-1" />
-                      Ajouter un élément
+                      Add an element
                     </Button>
                   </div>
 
                   <p className="text-xs text-muted-foreground">
-                    Vous pouvez créer de nouveaux éléments depuis la page{" "}
+                    You can create new elements on the{" "}
                     <a href="/admin/elements" className="text-primary hover:underline">
-                      Éléments
-                    </a>
+                      Elements
+                    </a>{" "}page
                     .
                   </p>
 
                   {elementForms.map((form, idx) => (
                     <div key={idx} className="border rounded-lg p-4 space-y-3 bg-background">
                       <div className="flex items-center justify-between">
-                        <h4 className="text-sm font-semibold">Élément {idx + 1}</h4>
+                        <h4 className="text-sm font-semibold">Element {idx + 1}</h4>
                         {elementForms.length > 1 && (
                           <Button
                             type="button"
@@ -423,13 +423,13 @@ export default function ModulesPage() {
                       </div>
 
                       <div className="space-y-2">
-                        <Label>Sélectionner un élément *</Label>
+                        <Label>Select an element *</Label>
                         <Select 
                           value={form.elementId} 
                           onValueChange={(value) => updateElementForm(idx, "elementId", value)}
                         >
                           <SelectTrigger className="h-10" suppressHydrationWarning>
-                            <SelectValue placeholder="Choisir un élément" />
+                            <SelectValue placeholder="Choose an element" />
                           </SelectTrigger>
                           <SelectContent suppressHydrationWarning>
                             {elements.map((el) => (
@@ -443,7 +443,7 @@ export default function ModulesPage() {
 
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div className="space-y-2">
-                          <Label>Cours (heures)</Label>
+                          <Label>Lecture (hours)</Label>
                           <Input
                             type="number"
                             min={0}
@@ -452,7 +452,7 @@ export default function ModulesPage() {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>TD (heures)</Label>
+                          <Label>Tutorial (hours)</Label>
                           <Input
                             type="number"
                             min={0}
@@ -461,7 +461,7 @@ export default function ModulesPage() {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>TP (heures)</Label>
+                          <Label>Lab (hours)</Label>
                           <Input
                             type="number"
                             min={0}
@@ -473,13 +473,13 @@ export default function ModulesPage() {
 
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div className="space-y-2">
-                          <Label>Professeur de cours</Label>
+                          <Label>Lecture professor</Label>
                           <Select
                             value={form.coursProfessorId}
                             onValueChange={(value) => updateElementForm(idx, "coursProfessorId", value)}
                           >
                             <SelectTrigger className="h-10" suppressHydrationWarning>
-                              <SelectValue placeholder="Sélectionner" />
+                              <SelectValue placeholder="Select" />
                             </SelectTrigger>
                             <SelectContent suppressHydrationWarning>
                               {professors.map((p) => (
@@ -491,13 +491,13 @@ export default function ModulesPage() {
                           </Select>
                         </div>
                         <div className="space-y-2">
-                          <Label>Professeur de TD</Label>
+                          <Label>Tutorial professor</Label>
                           <Select
                             value={form.tdProfessorId}
                             onValueChange={(value) => updateElementForm(idx, "tdProfessorId", value)}
                           >
                             <SelectTrigger className="h-10" suppressHydrationWarning>
-                              <SelectValue placeholder="Sélectionner" />
+                              <SelectValue placeholder="Select" />
                             </SelectTrigger>
                             <SelectContent suppressHydrationWarning>
                               {professors.map((p) => (
@@ -509,13 +509,13 @@ export default function ModulesPage() {
                           </Select>
                         </div>
                         <div className="space-y-2">
-                          <Label>Professeur de TP</Label>
+                          <Label>Lab professor</Label>
                           <Select
                             value={form.tpProfessorId}
                             onValueChange={(value) => updateElementForm(idx, "tpProfessorId", value)}
                           >
                             <SelectTrigger className="h-10" suppressHydrationWarning>
-                              <SelectValue placeholder="Sélectionner" />
+                              <SelectValue placeholder="Select" />
                             </SelectTrigger>
                             <SelectContent suppressHydrationWarning>
                               {professors.map((p) => (
@@ -529,8 +529,8 @@ export default function ModulesPage() {
                       </div>
 
                       <p className="text-xs text-muted-foreground">
-                        Les sélections d'enseignants (cours/TD/TP) pourront être utilisées ensuite via la page des
-                        assignments.
+                        The professor selections (lecture, tutorial, lab) can be used later on the
+                        assignments page.
                       </p>
                     </div>
                   ))}
@@ -538,12 +538,12 @@ export default function ModulesPage() {
               ) : (
                 <div className="border rounded-lg p-4 space-y-4 bg-muted/40">
                   <p className="text-sm font-medium">
-                    Ce module n'a pas d'élément dédié. Définissez directement les heures et les enseignants.
+                    This module has no dedicated element. Set the hours and professors directly.
                   </p>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="space-y-2">
-                      <Label>Cours (heures)</Label>
+                      <Label>Lecture (hours)</Label>
                       <Input
                         type="number"
                         min={0}
@@ -552,7 +552,7 @@ export default function ModulesPage() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label>TD (heures)</Label>
+                      <Label>Tutorial (hours)</Label>
                       <Input
                         type="number"
                         min={0}
@@ -561,7 +561,7 @@ export default function ModulesPage() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label>TP (heures)</Label>
+                      <Label>Lab (hours)</Label>
                       <Input
                         type="number"
                         min={0}
@@ -573,13 +573,13 @@ export default function ModulesPage() {
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="space-y-2">
-                      <Label>Professeur de cours</Label>
+                      <Label>Lecture professor</Label>
                       <Select
                         value={coursProfessorId}
                         onValueChange={setCoursProfessorId}
                       >
                         <SelectTrigger className="h-10" suppressHydrationWarning>
-                          <SelectValue placeholder="Sélectionner" />
+                          <SelectValue placeholder="Select" />
                         </SelectTrigger>
                         <SelectContent suppressHydrationWarning>
                           {professors.map((p) => (
@@ -591,13 +591,13 @@ export default function ModulesPage() {
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label>Professeur de TD</Label>
+                      <Label>Tutorial professor</Label>
                       <Select
                         value={tdProfessorId}
                         onValueChange={setTdProfessorId}
                       >
                         <SelectTrigger className="h-10" suppressHydrationWarning>
-                          <SelectValue placeholder="Sélectionner" />
+                          <SelectValue placeholder="Select" />
                         </SelectTrigger>
                         <SelectContent suppressHydrationWarning>
                           {professors.map((p) => (
@@ -609,13 +609,13 @@ export default function ModulesPage() {
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label>Professeur de TP</Label>
+                      <Label>Lab professor</Label>
                       <Select
                         value={tpProfessorId}
                         onValueChange={setTpProfessorId}
                       >
                         <SelectTrigger className="h-10" suppressHydrationWarning>
-                          <SelectValue placeholder="Sélectionner" />
+                          <SelectValue placeholder="Select" />
                         </SelectTrigger>
                         <SelectContent suppressHydrationWarning>
                           {professors.map((p) => (
@@ -642,10 +642,10 @@ export default function ModulesPage() {
                   {submitting ? (
                     <>
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Enregistrement...
+                      Saving...
                     </>
                   ) : (
-                    "Créer le module"
+                    "Create module"
                   )}
                 </Button>
               </div>
@@ -658,13 +658,13 @@ export default function ModulesPage() {
           <CardContent className="p-4 space-y-4">
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
               <div>
-                <h2 className="text-sm font-semibold">Modules existants</h2>
+                <h2 className="text-sm font-semibold">Existing modules</h2>
                 <p className="text-xs text-muted-foreground">
-                  Gérés via les endpoints `/modules` et `/module-elements`.
+                  Managed through the `/modules` and `/module-elements` endpoints.
                 </p>
               </div>
               <Input
-                placeholder="Rechercher par code ou nom..."
+                placeholder="Search by code or name..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full md:w-80"
@@ -676,8 +676,8 @@ export default function ModulesPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Code</TableHead>
-                    <TableHead>Nom</TableHead>
-                    <TableHead>Crédits</TableHead>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Credits</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -686,13 +686,13 @@ export default function ModulesPage() {
                     <TableRow>
                       <TableCell colSpan={4} className="text-center py-6 text-muted-foreground">
                         <Loader2 className="w-5 h-5 mr-2 inline-block animate-spin" />
-                        Chargement des modules...
+                        Loading modules...
                       </TableCell>
                     </TableRow>
                   ) : filteredModules.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={4} className="text-center py-6 text-muted-foreground">
-                        Aucun module
+                        No modules
                       </TableCell>
                     </TableRow>
                   ) : (

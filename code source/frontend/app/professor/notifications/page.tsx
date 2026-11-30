@@ -73,7 +73,7 @@ export default function ProfessorNotificationsPage() {
                     </div>
                     <p className="text-sm text-muted-foreground">{notification.message}</p>
                     <p className="text-xs text-muted-foreground mt-2">
-                      {new Date(notification.timestamp).toLocaleDateString("fr-FR", {
+                      {new Date(notification.timestamp).toLocaleDateString("en-US", {
                         day: "numeric",
                         month: "long",
                         year: "numeric",
