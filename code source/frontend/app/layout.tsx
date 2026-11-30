@@ -1,10 +1,8 @@
 import type { Metadata } from 'next'
-import { Geist } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
+import '@fontsource-variable/plus-jakarta-sans'
 import './globals.css'
 import { Toaster } from '@/components/ui/toaster'
-
-const _geist = Geist({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: 'v0 App',

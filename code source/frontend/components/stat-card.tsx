@@ -22,7 +22,7 @@ export function StatCard({ title, value, subtitle, icon: Icon, trend, variant = 
     default: "text-muted-foreground",
     primary: "text-muted-foreground",
     success: "text-muted-foreground",
-    warning: "text-amber-700",
+    warning: "text-foreground",
     danger: "text-red-700",
   }
 

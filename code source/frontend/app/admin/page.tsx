@@ -192,7 +192,7 @@ export default function AdminDashboard() {
               subtitle="Scheduling conflicts"
               icon={AlertTriangle}
               variant="warning"
-              className="h-full border-amber-300 bg-amber-50 transition-colors group-hover:border-amber-500"
+              className="h-full border-warning bg-warning/25 transition-colors group-hover:bg-warning/35"
             />
           </Link>
         </div>
