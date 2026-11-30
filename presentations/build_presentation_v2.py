@@ -403,7 +403,8 @@ def _analytique_slide(prs: Presentation) -> None:
     if HEATMAP.exists():
         pic = slide.shapes.add_picture(str(HEATMAP), Inches(7.0), Inches(1.65), width=Inches(5.75))
         _add_text(slide, "Room occupancy (hours): synthetic example data, not a real timetable.",
-                  Inches(7.0), Inches(6.25), Inches(5.75), Inches(0.35), size=10, color=MUTED)
+                  Inches(7.0), pic.top + pic.height + Inches(0.08), Inches(5.75), Inches(0.35),
+                  size=10, color=MUTED)
     else:
         _card(slide, Inches(7.0), Inches(1.65), Inches(5.75), Inches(4.4),
               "Heatmap", "Image missing: run presentations/assets/make_demo_heatmap.py.", accent=TEAL)
