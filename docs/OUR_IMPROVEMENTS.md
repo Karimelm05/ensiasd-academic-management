@@ -1,0 +1,14 @@
+# What we changed (v2) compared to the G1 original (tag `v1-g1-original`)
+
+The original project was written by the G1 team. This file lists only OUR changes.
+
+| # | Task | What changed | Why | Who | PR |
+|---|------|--------------|-----|-----|----|
+| 1 | Dead code removed | 7 unused files deleted | confusion about which solver is used, clutter | Yahya | #7 |
+| 2 | CORS + secret key | explicit origins, no default secret | any origin could call the API; secret was public | Yahya | #8 |
+| 3 | Solver logging | 84 print() replaced by logger | no log levels | Yahya | #10 |
+| 4 | Pytest suite | conftest, SQLite config, moved tests, outdated fixtures fixed | tests were scripts that needed MySQL or a running server | Yahya, Karim | #13 |
+| 5 | Token authentication | signed token, API hook enforces roles, frontend sends Bearer; public placeholder secret keys refused; authorization gap closed: removed the student-page form that created course elements | the API was open to anyone | Karim | #2 |
+| 6 | Input validation | `validators.py` + student, professor, classroom and session controllers (create, update, bulk import); invalid input answers 400 | bad data reached the database | Mostafa, Karim | #9 |
+| 7 | Conflict resolution fixed | one `resolve_conflict`, valid enum statuses, failed generation recorded, "Resolve manually" button accepted and always shown, deleting a schedule no longer breaks the conflict list | strategies never ran, resolved conflicts never disappeared | Mostafa, Karim | #11 |
+| 8 | Analytics | pandas service + GET /analytics/overview + heatmap script | no way to measure timetable quality | Mostafa, Karim | #12 |
