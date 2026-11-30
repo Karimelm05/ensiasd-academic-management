@@ -70,8 +70,6 @@ Open **`http://localhost:3000`** in your browser. The application supports fast 
 
 ## 📦 Building for Production
 
-**Known issue:** `pnpm build` currently fails while prerendering `/admin/settings` (`ReferenceError: AlertCircle is not defined`, a missing import inherited from G1). That page also fails under `pnpm dev`; the other pages checked load.
-
 ```bash
 pnpm build
 pnpm start
