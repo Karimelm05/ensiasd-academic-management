@@ -14,3 +14,4 @@ The original project was written by the G1 team. This file lists only OUR change
 | 8 | Analytics | pandas service + GET /analytics/overview + heatmap script | no way to measure timetable quality | Mostafa, Karim | #12 |
 | 9 | Presentation | v2 deck in English (`presentations/presentation_v2.pptx`) and build script | G1's deck does not cover our changes | Mostafa, Karim | #6 |
 | 10 | Report sections | sections on validation, conflict resolution and analytics (`report/sections/mostafa.md`) | the report must explain what changed and why | Mostafa, Karim | #5 |
+| 11 | Project report | report in English with audit, results, limitations and future work, and its PDF (`report/`) | the changes must be documented | Karim | #15 |
