@@ -40,7 +40,7 @@ except ValidationError as e:
 
 #### 4.3.2 Conflict resolution (PR #11)
 
-All the code of this part is in `app/controllers/admin/timetable_generation_controller.py`.
+The code of this part is the file `timetable_generation_controller.py` of the folder `app/controllers/admin/`.
 
 **Problems found in the G1 file.**
 
