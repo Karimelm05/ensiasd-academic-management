@@ -2,13 +2,15 @@
 
 The original project was written by the G1 team. This file lists only OUR changes.
 
-The starting point was Mostafa's audit (`CODE_ANALYSIS_AND_BUG_FIXES.md`); bugs 1, 2
-and 4 led to the conflict-resolution fix (T05), while bug 3 (CORS) and the dead files
-were handled by Yahya (T06, T04).
-
 | # | Task | What changed | Why | Who | PR |
 |---|------|--------------|-----|-----|----|
-| 1 | READMEs | Linux-first setup, env vars, tests, login | README was Windows-only and out of date | Mostafa | #3 |
-| 2 | Legacy docs | Archive G1 phase docs and remove unverified claims | Unverified 'production ready' claims from G1 team | Mostafa | #4 |
-| 3 | Presentation | New French v2 deck (`presentations/presentation_v2.pptx`) and build script | G1's deck does not cover our changes | Mostafa | #6 |
-| 4 | Report sections | French sections on validation, conflict bugs, analytics and perspectives | Report must explain what changed and why | Mostafa | #5 |
+| 1 | Dead code removed | 7 unused files deleted | confusion about which solver is used, clutter | Yahya | #7 |
+| 2 | CORS + secret key | explicit origins, no default secret | any origin could call the API; secret was public | Yahya | #8 |
+| 3 | Solver logging | 84 print() replaced by logger | no log levels | Yahya | #10 |
+| 4 | Pytest suite | conftest, SQLite config, moved tests, outdated fixtures fixed | tests were scripts that needed MySQL or a running server | Yahya, Karim | #13 |
+| 5 | Token authentication | signed token, API hook enforces roles, frontend sends Bearer; public placeholder secret keys refused; authorization gap closed: removed the student-page form that created course elements | the API was open to anyone | Karim | #2 |
+| 6 | Input validation | `validators.py` + student, professor, classroom and session controllers (create, update, bulk import); invalid input answers 400 | bad data reached the database | Mostafa, Karim | #9 |
+| 7 | Conflict resolution fixed | one `resolve_conflict`, valid enum statuses, failed generation recorded, "Resolve manually" button accepted and always shown, deleting a schedule no longer breaks the conflict list | strategies never ran, resolved conflicts never disappeared | Mostafa, Karim | #11 |
+| 8 | Analytics | pandas service + GET /analytics/overview + heatmap script | no way to measure timetable quality | Mostafa, Karim | #12 |
+| 9 | Presentation | v2 deck in English (`presentations/presentation_v2.pptx`) and build script | G1's deck does not cover our changes | Mostafa, Karim | #6 |
+| 10 | Report sections | sections on validation, conflict resolution and analytics (`report/sections/mostafa.md`) | the report must explain what changed and why | Mostafa, Karim | #5 |

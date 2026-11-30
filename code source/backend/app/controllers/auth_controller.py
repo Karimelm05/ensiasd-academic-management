@@ -2,6 +2,7 @@ from flask import jsonify
 from app.utils.request_helpers import parse_request_json
 from werkzeug.security import check_password_hash
 from app.models import User, Admin, Professor, Student
+from app.utils.auth import create_token
 
 def login():
     """
@@ -33,6 +34,7 @@ def login():
         # Prepare response
         response_data = {
             'message': 'Login successful',
+            'token': create_token(user),
             'role': user.type,
             'user': {
                 'id': user.id,
