@@ -352,11 +352,12 @@ def _fiabilite_slide(prs: Presentation) -> None:
           "Before", "1 unittest file needing MySQL, plus manual scripts.",
           accent=ORANGE, fill=SOFT_ORANGE)
     _card(slide, Inches(8.15), Inches(3.2), Inches(4.55), Inches(1.35),
-          "After", f"One pytest command: {N['tests_passed']} passed, {N['tests_skipped']} skipped. "
-                   f"{N['empty_tests']} of the passing tests are empty G1 placeholders.",
+          "After", f"One pytest command: {N['tests_passed']} passed*, {N['tests_skipped']} skipped.",
           accent=TEAL, fill=SOFT_TEAL)
     _add_text(slide, "Goal: see regressions before the demo, not during it.",
               Inches(8.15), Inches(4.85), Inches(4.55), Inches(0.55), size=12, color=MUTED)
+    _add_text(slide, f"* {N['empty_tests']} of the passing tests are empty placeholders inherited from G1",
+              Inches(0.65), Inches(6.62), Inches(12.0), Inches(0.3), size=10, color=MUTED)
     _footer(slide, 6)
 
 

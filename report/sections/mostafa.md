@@ -102,7 +102,7 @@ On the synthetic data of the tests, $G = 0.26$ and $W = 0.20$ (rounded) give a s
 
 ![Room occupancy heatmap, synthetic example data](../../presentations/assets/occupancy_heatmap.png){width=85%}
 
-![Output of `make_heatmap.py` on the seeded demo database, example data](../../docs/images/occupancy_heatmap_example_data.png){width=65%}
+![Output of `make_heatmap.py` on the seeded demo database: example data, 11 rooms, 2 time slots](../../docs/images/occupancy_heatmap_example_data.png){width=65%}
 
 **Tests.** `tests/test_analytics.py` contains 11 tests: hours per professor, sessions per type, matrix shape, score, short breaks, empty data, the heatmap file and script, the endpoint on an empty and on a filled database, and the 403 answer to a student.
 
