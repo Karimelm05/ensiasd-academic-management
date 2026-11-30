@@ -15,7 +15,7 @@ header-includes:
 
 <!-- Source file. Sections 4.1 to 4.3 are kept in sections/*.md, one per author.
      Run ./assemble.sh to expand the include lines into build/report_full.md.
-     Section 5 has two numbers to replace after the last test run. -->
+     -->
 
 # 1. Introduction
 
@@ -31,10 +31,10 @@ Our team of three (Karim, Yahya, Mostafa) took the G1 project as a starting poin
 
 # 2. Methodology
 
-1. **Audit first.** We read the code and verified each problem against the source before deciding what to change (section 3). Every number in this report comes from a command run on the repository; the commands are named next to the results.
+1. **Audit first.** We read the code and verified each problem against the source before deciding what to change (section 3). The numbers in this report come from the repository; the main commands are named in section 5.
 2. **One branch and one pull request per change.** Our changes reached `main` through pull requests.
-3. **Checks before merging.** The test suite was run, and automated review tools were used on part of the pull requests. No review by a teammate is recorded on GitHub.
-4. **Tests.** The changes to authentication, CORS, input validation, conflict resolution and analytics come with pytest tests. They use an in-memory SQLite database, so they need neither MySQL nor a running server.
+3. **Checks before merging.** The test suite was run before most merges; pull requests #7, #8 and #10 were merged without a test run and checked afterwards. Automated review tools were used on part of the pull requests. No review by a teammate is recorded on GitHub.
+4. **Tests.** The changes to authentication, CORS, input validation, conflict resolution and analytics come with pytest tests. They need neither MySQL nor a running server; where a database is needed, it is SQLite in memory.
 5. **A log of our changes.** `docs/OUR_IMPROVEMENTS.md` lists each change: what, why, who and the pull request.
 
 # 3. Audit
@@ -45,8 +45,8 @@ The following problems were verified in the G1 code (`main`, commit `fb43050`) o
 |---|-------------------------------------------|-------------|----------|-------------|
 | 1 | No authentication: login returns the user but no token, and no route checks anything. The 53 write routes (23 POST, 14 PUT, 16 DELETE, excluding the three login/logout routes) are all under `routes/admin/` and were open to anyone. | Security | M | PR #2 |
 | 2 | CORS allowed any origin together with credentials, and the signing secret had a public default value. | Security | S | PR #8 |
-| 3 | The Alembic migration chain cannot build an empty database; the documented setup uses `db.create_all()` and never runs the migrations, while `flask deploy` does. | Database | M (document), L (repair) | Documented, not repaired (4.1.3) |
-| 4 | Tests are loose scripts: of the 11 `test_*.py` files under `scripts/`, only 2 contain assertions (35 and 6); 5 others call a live server with `requests`. `TestingConfig` defaults to MySQL `root:password`. | Quality | M | PR #13 |
+| 3 | The Alembic migration chain cannot build an empty database; the documented setup uses `db.create_all()` and never runs the migrations, while `flask --app run deploy` does. | Database | M (document), L (repair) | Documented, not repaired (4.1.3) |
+| 4 | Tests are loose scripts: of the 11 `test_*.py` files under `scripts/`, only 2 contain assertions (35 and 6); 4 others call a live server with `requests`. `TestingConfig` defaults to MySQL `root:password`. | Quality | M | PR #13 |
 | 5 | Dead code: `ai_timetable_generator.py` is imported by nothing, plus debug scripts and a backup page (7 files, 1,911 lines). | Maintenance | S | PR #7 |
 | 6 | The solver uses 84 `print` calls instead of logging. | Maintenance | S | PR #10 |
 | 7 | Create handlers mostly check only that a key exists (18 `not in data` checks): no email format check, and a classroom capacity is stored as received. Date ranges are checked in two places only. | Data quality | M | PR #9 |
@@ -72,6 +72,8 @@ The following problems were verified in the G1 code (`main`, commit `fb43050`) o
    `backend/check_duplicates.py`,\
    `backend/debug_schedules.py`,\
    `backend/migration_instructions.py`,\
+   `backend/test_api_endpoint.py`,\
+   `backend/test_workload_api.py`,\
    `frontend/app/admin/schedules/page.tsx.backup`
 6. `backend/app/services/advanced_timetable_generator.py`
 7. `backend/app/controllers/admin/*.py`;\
@@ -88,17 +90,18 @@ These are the ten findings of our initial audit.
 
 # 4. Improvements
 
-**Contributions.** The table lists what is merged into `main` (commit `586fefb`, 30 Nov 2026).
+**Contributions.** The table lists what is merged into `main` (commit `ffa1b06`, 30 Nov 2026).
 
 | Who | What | Pull requests |
 |------------------|------------------------------------------------------|----------------|
 | **G1 team** | The whole original application: Flask backend, OR-Tools solver, Next.js frontend, Alembic migrations, seed scripts (tag `v1-g1-original`) | first commit |
-| Karim | Improvement log and task briefs; token authentication (backend, tests, frontend client) | #1, #2 |
+| Karim | Improvement log and task briefs; token authentication (backend, tests, frontend client); seed-script fix; migration check; frontend build fix | #1, #2, #14, #16, #17 |
 | Yahya | Dead-code removal, CORS and secret key, solver logging | #7, #8, #10 |
 | Yahya, Karim | Pytest suite | #13 |
 | Mostafa, Karim | Input validation, conflict resolution, analytics | #9, #11, #12 |
+| Mostafa, Karim | READMEs and archive of the G1 phase documents | #3, #4 |
 
-Karim also checked the migrations and assembled this report. The presentation and the report section 4.3 are the work of Mostafa and Karim (#6, #5). Not merged at the time of writing: the READMEs (#3), the archive of the G1 documents (#4), a fix of the seed statuses (#14) and the migration note (branch `fix/migration-heads`).
+Karim also integrated the pull requests and assembled this report. The presentation and the report section 4.3 are the work of Mostafa and Karim (#6, #5).
 
 <!-- include sections/karim.md -->
 
@@ -108,17 +111,18 @@ Karim also checked the migrations and assembled this report. The presentation an
 
 # 5. Results
 
-The results below are backed by a file or a command output. Unless noted, they were measured on `main`, commit `586fefb`, on 30 Nov 2026 (Python 3.12).
+The results below are backed by a file or a command output. Unless noted, they were measured on `main`, commit `ffa1b06`, on 30 Nov 2026 (Python 3.12).
 
 | Item | Result | Source |
 |----------------------|------------------------------------------|------------------------------|
-| Full test suite | **PENDING FINAL RUN** (at `586fefb`: 91 passed, 1 skipped; 4 of the passing tests are empty G1 placeholders) | `pytest` |
-| Coverage of `app/` | **PENDING FINAL RUN** (at `586fefb`: 43 %); not measured in the G1 project | `pytest --cov=app` |
-| Tests per area | authentication 13; validation 10 (19 sub-tests) and 20 API tests; conflicts 9; analytics 11; configuration 7; CORS 2; generator 16 and 1 skipped; imports 3 | `pytest` on each test file |
-| Migrations on an empty database | `upgrade` fails in two G1 revisions; `init-db` then `stamp head` works (22 tables, 205 columns, no difference with the models) | `docs/MIGRATIONS.md` (live run 15 Nov) |
+| Full test suite | 93 passed, 1 skipped; 4 of the passing tests are empty G1 placeholders | `pytest` |
+| Coverage of `app/` | 43 %; not measured in the G1 project | `pytest --cov=app` |
+| Tests per area | authentication 13; validation 10 (19 sub-tests) and 20 API tests; conflicts 9; analytics 11; configuration 7; CORS 2; generator 16 and 1 skipped; imports 3; seeding 2 | `pytest` on each test file |
+| Migrations on an empty database | `upgrade` fails in two G1 revisions; `init-db` then `stamp head` works (22 tables, 205 columns, no difference with the models) | `docs/MIGRATIONS.md` (live runs 15 and 30 Nov) |
 | Dead code removed | 7 files, 1,911 lines | `git diff` of PR #7 |
 | `print` calls in the solver | 84 to 0 (72 `info`, 6 `warning`, 6 `error`) | `grep -c` on the solver file |
-| Frontend type check | 13 errors, the same count as in the G1 import; none in the files changed for authentication | `pnpm tsc --noEmit`, PR #2 |
+| Frontend production build | fails in the G1 import (missing import on the settings page); passes since PR #17 | `pnpm build` |
+| Frontend type check | 12 errors (13 in the G1 import; PR #17 removed one); none in the files changed for authentication | `pnpm tsc --noEmit` |
 
 # 6. Link with the course
 
@@ -144,7 +148,10 @@ Known limits of the application as it is on `main`. The details of each area are
 - **Analytics hours add up all weeks and all generated timetables**, so they are totals and not weekly hours.
 - **"Generation completed" is logged even when the generator reports an error** (the request itself is marked as failed).
 - **Python version**: the G1 documents only ask for "Python 3.8+", but the pinned `ortools` 9.8 does not install on Python 3.14. We used Python 3.12.
-- **From the G1 code**: practical-work group splitting is disabled in the solver, notifications are mock data, the frontend has 13 TypeScript errors, and the migration chain cannot build an empty database.
+- **Unknown API paths and wrong methods answer 404 or 405** without asking for a token.
+- **`POST /admin/login` returns the raw error text** on an unexpected failure (G1 code).
+- **Three event-schedule read routes answer 500 when events exist** (`GET /event-schedules`, `/event-schedules/<id>` and `/event-schedules/event/<id>`): the code reads `Event.event_type` and `EventSchedule.status`, which do not exist (G1; the frontend does not call them).
+- **From the G1 code**: practical-work group splitting is disabled in the solver, notifications are mock data, the frontend still has 12 TypeScript errors, and the migration chain cannot build an empty database.
 
 # 8. Future work
 
@@ -158,7 +165,7 @@ The following is **not implemented**.
 
 Longer-term ideas, beyond the course:
 
-- **Weighted objective in the solver.** Today OR-Tools CP-SAT only maximises the number of placed sessions. It could minimise $Z = w_1 \cdot \text{Gaps} + w_2 \cdot \text{Discomfort} + w_3 \cdot \text{Waste}$; the efficiency score of section 4.3 would help to compare timetables.
+- **Weighted objective in the solver.** Today OR-Tools CP-SAT only maximises the number of placed sessions. It could minimise $Z = w_1 \cdot \text{Gaps} + w_2 \cdot \text{Discomfort} + w_3 \cdot \text{Waste}$; the efficiency score of section 4.3, once computed per timetable (today it covers all of them), would help to compare results.
 - **Infeasibility diagnosis**: explain which constraints contradict each other.
 - **Smart rescheduling**: after a change, keep almost all sessions and move only the affected ones.
 - **Progress reporting** for the generation, which already runs in a background thread.
