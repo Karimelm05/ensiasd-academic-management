@@ -21,7 +21,7 @@ export default function ProfessorModulesPage() {
     try {
       const professorStr = localStorage.getItem("professor")
       if (!professorStr) {
-        toast.error("Veuillez vous connecter en tant qu'enseignant")
+        toast.error("Please log in as a professor")
         // In a real app we would redirect here using router.push('/login')
         setLoading(false)
         return
@@ -45,7 +45,7 @@ export default function ProfessorModulesPage() {
         }
         loadModules()
       } else {
-        toast.error("Données de connexion invalides")
+        toast.error("Invalid login data")
         setLoading(false)
       }
     } catch (e) {

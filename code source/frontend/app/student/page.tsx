@@ -108,7 +108,7 @@ export default function StudentDashboard() {
     <div className="min-h-screen">
       <DashboardHeader
         title="Student Dashboard"
-        subtitle={`Bienvenue, ${studentName}`}
+        subtitle={`Welcome, ${studentName}`}
       />
 
       <div className="mx-auto w-full max-w-[1600px] p-4 lg:p-6 space-y-6">
@@ -124,7 +124,7 @@ export default function StudentDashboard() {
           <StatCard
             title="This Week"
             value={sessionsThisWeek}
-            subtitle="Lectures, TD, TP"
+            subtitle="Lectures, tutorials, labs"
             icon={BookOpen}
             variant="success"
           />
@@ -230,7 +230,7 @@ export default function StudentDashboard() {
                     </div>
                     <div className="text-right">
                       <p className="font-medium text-red-700">
-                        {new Date(exam.date).toLocaleDateString("fr-FR", {
+                        {new Date(exam.date).toLocaleDateString("en-US", {
                           weekday: "short",
                           day: "numeric",
                           month: "short",

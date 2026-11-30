@@ -36,7 +36,7 @@ export function NotificationList({ notifications, compact = false }: Notificatio
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <CardTitle className="text-base">Notifications</CardTitle>
-          <Badge variant="secondary">{notifications.filter((n) => !n.read).length} nouvelles</Badge>
+          <Badge variant="secondary">{notifications.filter((n) => !n.read).length} new</Badge>
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -57,7 +57,7 @@ export function NotificationList({ notifications, compact = false }: Notificatio
                 </div>
                 <p className="text-xs text-muted-foreground mt-0.5">{notification.message}</p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  {new Date(notification.timestamp).toLocaleDateString("fr-FR", {
+                  {new Date(notification.timestamp).toLocaleDateString("en-US", {
                     day: "numeric",
                     month: "short",
                     hour: "2-digit",

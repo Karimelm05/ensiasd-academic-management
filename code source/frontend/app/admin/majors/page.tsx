@@ -217,7 +217,7 @@ export default function MajorsPage() {
                       <div className="space-y-2">
                         <Label>Major Name *</Label>
                         <Input
-                          placeholder="e.g., Informatique"
+                          placeholder="e.g., Computer Science"
                           className="h-10"
                           value={formData.name}
                           onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -275,7 +275,7 @@ export default function MajorsPage() {
                           <SelectContent>
                             <SelectItem value="none">None</SelectItem>
                             {professors.map((professor) => {
-                              const name = professor.name || "Professeur"
+                              const name = professor.name || "Professor"
                               const email = professor.email ? ` (${professor.email})` : ""
                               return (
                                 <SelectItem key={professor.id} value={professor.id.toString()}>

@@ -128,7 +128,7 @@ export default function ProfessorTypesPage() {
       })
     } catch (error: any) {
       console.error("Failed to save professor type:", error)
-      alert(error?.message || "Erreur lors de l'enregistrement")
+      alert(error?.message || "Could not save")
     } finally {
       setSubmitting(false)
     }
@@ -145,7 +145,7 @@ export default function ProfessorTypesPage() {
       setSelectedType(null)
     } catch (error: any) {
       console.error("Failed to delete professor type:", error)
-      alert(error?.message || "Erreur lors de la suppression")
+      alert(error?.message || "Could not delete")
     } finally {
       setSubmitting(false)
     }
@@ -157,8 +157,8 @@ export default function ProfessorTypesPage() {
   return (
     <div className="min-h-screen bg-background">
       <DashboardHeader 
-        title="Types de Professeurs" 
-        subtitle="Gérer les catégories et contraintes des enseignants" 
+        title="Professor Types" 
+        subtitle="Manage professor categories and constraints" 
       />
 
       <div className="p-4 lg:p-6 space-y-6 animate-fade-in">
@@ -184,7 +184,7 @@ export default function ProfessorTypesPage() {
                 <div className="text-2xl font-bold text-blue-600">
                   {loading ? "..." : permanentTypes.length}
                 </div>
-                <div className="text-sm text-muted-foreground">Permanents</div>
+                <div className="text-sm text-muted-foreground">Permanent</div>
               </div>
             </CardContent>
           </Card>
@@ -197,7 +197,7 @@ export default function ProfessorTypesPage() {
                 <div className="text-2xl font-bold text-amber-600">
                   {loading ? "..." : vacataireTypes.length}
                 </div>
-                <div className="text-sm text-muted-foreground">Vacataires</div>
+                <div className="text-sm text-muted-foreground">Adjunct</div>
               </div>
             </CardContent>
           </Card>
@@ -212,7 +212,7 @@ export default function ProfessorTypesPage() {
                     ? Math.round(professorTypes.reduce((sum, t) => sum + (t.hourly_cost || 0), 0) / professorTypes.length)
                     : 0}
                 </div>
-                <div className="text-sm text-muted-foreground">Coût moyen/h</div>
+                <div className="text-sm text-muted-foreground">Average cost/h</div>
               </div>
             </CardContent>
           </Card>
@@ -223,7 +223,7 @@ export default function ProfessorTypesPage() {
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4" />
             <Input
-              placeholder="Rechercher un type..."
+              placeholder="Search a type..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10"
@@ -233,27 +233,27 @@ export default function ProfessorTypesPage() {
             <DialogTrigger asChild>
               <Button onClick={handleOpenAddDialog} className="gap-2 shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/25 transition-all">
                 <Plus className="w-4 h-4" />
-                Nouveau Type
+                New type
               </Button>
             </DialogTrigger>
             <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
-                <DialogTitle>Nouveau Type de Professeur</DialogTitle>
+                <DialogTitle>New professor type</DialogTitle>
               </DialogHeader>
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="name">Nom *</Label>
+                    <Label htmlFor="name">Name *</Label>
                     <Input
                       id="name"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       required
-                      placeholder="Ex: Professeur Permanent"
+                      placeholder="e.g. Permanent Professor"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="max_hours">Heures max/semaine *</Label>
+                    <Label htmlFor="max_hours">Max hours/week *</Label>
                     <Input
                       id="max_hours"
                       type="number"
@@ -267,7 +267,7 @@ export default function ProfessorTypesPage() {
 
                 <div className="grid grid-cols-3 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="cours_weight">Poids Cours</Label>
+                    <Label htmlFor="cours_weight">Lecture weight</Label>
                     <Input
                       id="cours_weight"
                       type="number"
@@ -277,7 +277,7 @@ export default function ProfessorTypesPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="td_weight">Poids TD</Label>
+                    <Label htmlFor="td_weight">Tutorial weight</Label>
                     <Input
                       id="td_weight"
                       type="number"
@@ -287,7 +287,7 @@ export default function ProfessorTypesPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="tp_weight">Poids TP</Label>
+                    <Label htmlFor="tp_weight">Lab weight</Label>
                     <Input
                       id="tp_weight"
                       type="number"
@@ -300,7 +300,7 @@ export default function ProfessorTypesPage() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="hourly_cost">Coût horaire (DA)</Label>
+                    <Label htmlFor="hourly_cost">Hourly cost (DA)</Label>
                     <Input
                       id="hourly_cost"
                       type="number"
@@ -316,7 +316,7 @@ export default function ProfessorTypesPage() {
                         checked={formData.is_vacataire}
                         onCheckedChange={(checked) => setFormData({ ...formData, is_vacataire: checked })}
                       />
-                      <Label htmlFor="is_vacataire" className="cursor-pointer">Vacataire</Label>
+                      <Label htmlFor="is_vacataire" className="cursor-pointer">Adjunct</Label>
                     </div>
                   </div>
                 </div>
@@ -327,23 +327,23 @@ export default function ProfessorTypesPage() {
                     id="description"
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    placeholder="Description du type de professeur..."
+                    placeholder="Professor type description..."
                     rows={3}
                   />
                 </div>
 
                 <DialogFooter>
                   <Button type="button" variant="outline" onClick={() => setIsAddDialogOpen(false)}>
-                    Annuler
+                    Cancel
                   </Button>
                   <Button type="submit" disabled={submitting}>
                     {submitting ? (
                       <>
                         <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        Enregistrement...
+                        Saving...
                       </>
                     ) : (
-                      "Créer"
+                      "Create"
                     )}
                   </Button>
                 </DialogFooter>
@@ -358,21 +358,21 @@ export default function ProfessorTypesPage() {
             {loading ? (
               <div className="p-8 text-center text-muted-foreground">
                 <Loader2 className="w-8 h-8 mx-auto mb-2 animate-spin" />
-                Chargement...
+                Loading...
               </div>
             ) : filteredTypes.length === 0 ? (
               <div className="p-8 text-center text-muted-foreground">
-                {searchQuery ? "Aucun type trouvé" : "Aucun type de professeur"}
+                {searchQuery ? "No type found" : "No professor types"}
               </div>
             ) : (
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Nom</TableHead>
+                    <TableHead>Name</TableHead>
                     <TableHead>Type</TableHead>
-                    <TableHead>Heures max</TableHead>
-                    <TableHead>Équivalences</TableHead>
-                    <TableHead>Coût/h</TableHead>
+                    <TableHead>Max hours</TableHead>
+                    <TableHead>Weights</TableHead>
+                    <TableHead>Cost/h</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -384,15 +384,15 @@ export default function ProfessorTypesPage() {
                         <Badge variant={type.is_vacataire ? "outline" : "default"} className={cn(
                           type.is_vacataire ? "border-amber-500 text-amber-600" : ""
                         )}>
-                          {type.is_vacataire ? "Vacataire" : "Permanent"}
+                          {type.is_vacataire ? "Adjunct" : "Permanent"}
                         </Badge>
                       </TableCell>
-                      <TableCell>{type.max_hours}h/semaine</TableCell>
+                      <TableCell>{type.max_hours}h/week</TableCell>
                       <TableCell>
                         <div className="text-sm text-muted-foreground">
-                          C: {type.cours_hours_weight || 1.0} | 
-                          TD: {type.td_hours_weight || 1.5} | 
-                          TP: {type.tp_hours_weight || 1.0}
+                          L: {type.cours_hours_weight || 1.0} | 
+                          T: {type.td_hours_weight || 1.5} | 
+                          Lab: {type.tp_hours_weight || 1.0}
                         </div>
                       </TableCell>
                       <TableCell>{type.hourly_cost || 0} DA</TableCell>
@@ -427,12 +427,12 @@ export default function ProfessorTypesPage() {
         <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
           <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Modifier le Type de Professeur</DialogTitle>
+              <DialogTitle>Edit professor type</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="edit_name">Nom *</Label>
+                  <Label htmlFor="edit_name">Name *</Label>
                   <Input
                     id="edit_name"
                     value={formData.name}
@@ -441,7 +441,7 @@ export default function ProfessorTypesPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="edit_max_hours">Heures max/semaine *</Label>
+                  <Label htmlFor="edit_max_hours">Max hours/week *</Label>
                   <Input
                     id="edit_max_hours"
                     type="number"
@@ -455,7 +455,7 @@ export default function ProfessorTypesPage() {
 
               <div className="grid grid-cols-3 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="edit_cours_weight">Poids Cours</Label>
+                  <Label htmlFor="edit_cours_weight">Lecture weight</Label>
                   <Input
                     id="edit_cours_weight"
                     type="number"
@@ -465,7 +465,7 @@ export default function ProfessorTypesPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="edit_td_weight">Poids TD</Label>
+                  <Label htmlFor="edit_td_weight">Tutorial weight</Label>
                   <Input
                     id="edit_td_weight"
                     type="number"
@@ -475,7 +475,7 @@ export default function ProfessorTypesPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="edit_tp_weight">Poids TP</Label>
+                  <Label htmlFor="edit_tp_weight">Lab weight</Label>
                   <Input
                     id="edit_tp_weight"
                     type="number"
@@ -488,7 +488,7 @@ export default function ProfessorTypesPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="edit_hourly_cost">Coût horaire (DA)</Label>
+                  <Label htmlFor="edit_hourly_cost">Hourly cost (DA)</Label>
                   <Input
                     id="edit_hourly_cost"
                     type="number"
@@ -504,7 +504,7 @@ export default function ProfessorTypesPage() {
                       checked={formData.is_vacataire}
                       onCheckedChange={(checked) => setFormData({ ...formData, is_vacataire: checked })}
                     />
-                    <Label htmlFor="edit_is_vacataire" className="cursor-pointer">Vacataire</Label>
+                    <Label htmlFor="edit_is_vacataire" className="cursor-pointer">Adjunct</Label>
                   </div>
                 </div>
               </div>
@@ -521,16 +521,16 @@ export default function ProfessorTypesPage() {
 
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setIsEditDialogOpen(false)}>
-                  Annuler
+                  Cancel
                 </Button>
                 <Button type="submit" disabled={submitting}>
                   {submitting ? (
                     <>
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Enregistrement...
+                      Saving...
                     </>
                   ) : (
-                    "Enregistrer"
+                    "Save"
                   )}
                 </Button>
               </DialogFooter>
@@ -542,13 +542,13 @@ export default function ProfessorTypesPage() {
         <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Supprimer le type de professeur ?</AlertDialogTitle>
+              <AlertDialogTitle>Delete this professor type?</AlertDialogTitle>
               <AlertDialogDescription>
-                Êtes-vous sûr de vouloir supprimer "{selectedType?.name}" ? Cette action est irréversible.
+                Delete "{selectedType?.name}"? This cannot be undone.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Annuler</AlertDialogCancel>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
               <AlertDialogAction
                 onClick={handleDelete}
                 disabled={submitting}
@@ -557,10 +557,10 @@ export default function ProfessorTypesPage() {
                 {submitting ? (
                   <>
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Suppression...
+                    Deleting...
                   </>
                 ) : (
-                  "Supprimer"
+                  "Delete"
                 )}
               </AlertDialogAction>
             </AlertDialogFooter>

@@ -68,7 +68,7 @@ export default function AdminDashboard() {
       } catch (err: any) {
         if (!cancelled) {
           console.error("Error loading dashboard:", err)
-          setError(err?.message || "Erreur lors du chargement du tableau de bord")
+          setError(err?.message || "Could not load the dashboard")
         }
       } finally {
         if (!cancelled) {
@@ -92,7 +92,7 @@ export default function AdminDashboard() {
 
   // Convert recent schedules to update format
   const recentUpdates = recentSchedules.slice(0, 4).map((schedule, index) => {
-    const sessionTypeLabel = schedule.session_type === 'cours' ? 'Cours' : schedule.session_type === 'td' ? 'TD' : 'TP'
+    const sessionTypeLabel = schedule.session_type === 'cours' ? 'Lecture' : schedule.session_type === 'td' ? 'Tutorial' : 'Lab'
     return {
       id: schedule.id,
       icon: Calendar,
@@ -178,28 +178,28 @@ export default function AdminDashboard() {
           <StatCard
             title="Total Professors"
             value={loading ? "..." : dashboard?.statistics.total_professors ?? 0}
-            subtitle="Nombre total d'enseignants"
+            subtitle="Total number of professors"
             icon={Users}
             variant="primary"
           />
           <StatCard 
             title="Total Students" 
             value={loading ? "..." : dashboard?.statistics.total_students ?? 0} 
-            subtitle="Nombre total d'étudiants" 
+            subtitle="Total number of students" 
             icon={Users} 
             variant="success"
           />
           <StatCard
             title="Total Classrooms"
             value={loading ? "..." : dashboard?.statistics.total_classrooms ?? 0}
-            subtitle="Salles enregistrées"
+            subtitle="Registered rooms"
             icon={Building2}
             variant="default"
           />
           <StatCard
             title="Unresolved Conflicts"
             value={loading ? "..." : dashboard?.unresolved_conflicts ?? 0}
-            subtitle="Conflits de planning"
+            subtitle="Scheduling conflicts"
             icon={AlertTriangle}
             variant={(dashboard?.unresolved_conflicts ?? 0) > 0 ? "warning" : "success"}
           />
@@ -221,6 +221,14 @@ export default function AdminDashboard() {
                 </div>
               </CardHeader>
               <CardContent className="space-y-1">
+                {recentUpdates.length === 0 && (
+                  <div className="py-6 text-center text-sm text-muted-foreground">
+                    <p>No timetable updates yet.</p>
+                    <Link href="/admin/schedules" className="mt-1 inline-block font-medium text-primary hover:underline">
+                      Go to timetables
+                    </Link>
+                  </div>
+                )}
                 {recentUpdates.map((update) => (
                   <div 
                     key={update.id} 
@@ -335,7 +343,7 @@ export default function AdminDashboard() {
                                 schedule.session_type === 'td' ? 'border-purple-500 text-purple-600' :
                                 'border-amber-500 text-amber-600'
                               }>
-                                {schedule.session_type.toUpperCase()}
+                                {formatSessionType(schedule.session_type as any)}
                               </Badge>
                               <span className="font-medium text-sm">{schedule.module_name}</span>
                             </div>
@@ -348,8 +356,11 @@ export default function AdminDashboard() {
                     ))}
                   </div>
                 ) : (
-                  <div className="text-center py-12 text-muted-foreground">
-                    No scheduled sessions for the next 7 days
+                  <div className="py-8 text-center text-sm text-muted-foreground">
+                    <p>No scheduled sessions for the next 7 days.</p>
+                    <Link href="/admin/schedules" className="mt-1 inline-block font-medium text-primary hover:underline">
+                      Generate a timetable
+                    </Link>
                   </div>
                 )}
               </CardContent>

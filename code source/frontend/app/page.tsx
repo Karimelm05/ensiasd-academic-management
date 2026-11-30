@@ -62,7 +62,7 @@ export default function LoginPage() {
           throw new ApiError("Cannot store the session: browser storage is blocked", 500)
         }
         toast({
-          title: "Connexion réussie",
+          title: "Login successful",
           description: `Welcome ${response.professor.name || email}`,
         })
         router.push("/professor")
@@ -71,7 +71,7 @@ export default function LoginPage() {
           throw new ApiError("Cannot store the session: browser storage is blocked", 500)
         }
         toast({
-          title: "Connexion réussie",
+          title: "Login successful",
           description: `Welcome ${response.student.name || email}`,
         })
         router.push("/student")

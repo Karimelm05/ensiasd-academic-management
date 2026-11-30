@@ -22,7 +22,7 @@ export default function StudentReportsPage() {
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-2">
-                <Label>Période</Label>
+                <Label>Period</Label>
                 <Select>
                   <SelectTrigger>
                     <SelectValue placeholder="Select" />
@@ -36,10 +36,10 @@ export default function StudentReportsPage() {
               </div>
 
               <div className="space-y-2">
-                <Label>Inclure</Label>
+                <Label>Include</Label>
                 <Select>
                   <SelectTrigger>
-                    <SelectValue placeholder="Tout" />
+                    <SelectValue placeholder="All" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All (Lectures, Tutorials, Labs, Exams)</SelectItem>
@@ -70,7 +70,7 @@ export default function StudentReportsPage() {
               </Button>
               <Button variant="outline" className="gap-2 bg-transparent">
                 <Printer className="w-4 h-4" />
-                Aperçu
+                Preview
               </Button>
             </div>
           </CardContent>
@@ -84,8 +84,8 @@ export default function StudentReportsPage() {
           <CardContent>
             <div className="space-y-3">
               {[
-                { name: "Emploi_du_temps_Semaine_2.pdf", date: "05/01/2025", size: "156 KB" },
-                { name: "Planning_Examens_Janvier.pdf", date: "03/01/2025", size: "89 KB" },
+                { name: "Timetable_Week_2.pdf", date: "05/01/2025", size: "156 KB" },
+                { name: "Exam_Schedule_January.pdf", date: "03/01/2025", size: "89 KB" },
               ].map((file, idx) => (
                 <div key={idx} className="flex items-center justify-between p-3 rounded-lg border">
                   <div className="flex items-center gap-3">

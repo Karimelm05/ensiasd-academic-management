@@ -211,7 +211,7 @@ if (!window.confirm(`Delete student ${student.name}?`)) return
                 <div className="text-2xl font-bold">
                   {students.filter((s) => s.email).length}
                 </div>
-                <div className="text-sm text-muted-foreground">Avec Email</div>
+                <div className="text-sm text-muted-foreground">With email</div>
               </div>
             </CardContent>
           </Card>
@@ -338,7 +338,7 @@ if (!window.confirm(`Delete student ${student.name}?`)) return
                           {isLoading ? (
                             <>
                               <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                              {editingStudent ? "Mise à jour..." : "Création..."}
+                              {editingStudent ? "Updating..." : "Creating..."}
                             </>
                           ) : (
                             <span>{editingStudent ? "Update" : "Create"}</span>
@@ -356,11 +356,11 @@ if (!window.confirm(`Delete student ${student.name}?`)) return
               <Table>
                 <TableHeader>
                   <TableRow className="bg-muted/30 hover:bg-muted/30">
-                    <TableHead className="font-semibold text-foreground">NOM</TableHead>
+                    <TableHead className="font-semibold text-foreground">NAME</TableHead>
                     <TableHead className="font-semibold text-foreground">EMAIL</TableHead>
                     <TableHead className="font-semibold text-foreground">NUMBER</TableHead>
                     <TableHead className="font-semibold text-foreground">MAJOR</TableHead>
-                    <TableHead className="font-semibold text-foreground">INSCRIPTIONS</TableHead>
+                    <TableHead className="font-semibold text-foreground">ENROLLMENTS</TableHead>
                     <TableHead className="font-semibold text-foreground text-right">ACTIONS</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -441,7 +441,7 @@ if (!window.confirm(`Delete student ${student.name}?`)) return
           <div className="space-y-4 py-4">
             <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
               <p className="text-sm text-amber-800 mb-2">
-                <strong>⚠️ Important :</strong> Notez ce mot de passe temporaire. Il ne sera plus affiché.
+                <strong>⚠️ Important:</strong> Write down this temporary password. It will not be shown again.
               </p>
               <div className="mt-3 p-3 bg-white border border-amber-300 rounded font-mono text-lg text-center select-all">
                 {temporaryPassword}
@@ -454,13 +454,13 @@ if (!window.confirm(`Delete student ${student.name}?`)) return
               onClick={() => {
                 navigator.clipboard.writeText(temporaryPassword || "")
                 toast({
-                  title: "Copié",
-                  description: "Mot de passe copié dans le presse-papiers",
+                  title: "Copied",
+                  description: "Password copied to the clipboard",
                 })
               }}
               className="w-full"
             >
-              Copier le mot de passe
+              Copy password
             </Button>
             <Button
               variant="outline"
@@ -470,7 +470,7 @@ if (!window.confirm(`Delete student ${student.name}?`)) return
               }}
               className="w-full"
             >
-              Fermer
+              Close
             </Button>
           </div>
         </DialogContent>

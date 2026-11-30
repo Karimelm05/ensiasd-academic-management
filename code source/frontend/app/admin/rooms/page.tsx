@@ -98,7 +98,7 @@ export default function RoomsPage() {
   async function handleSaveRoom(e: React.FormEvent) {
     e.preventDefault()
     if (!name) {
-      setFormError("Le nom de la salle est obligatoire.")
+      setFormError("The room name is required.")
       return
     }
     setSubmitting(true)
@@ -124,20 +124,20 @@ export default function RoomsPage() {
       resetForm()
     } catch (err: any) {
       console.error("Failed to save room:", err)
-      setFormError(err?.message || "Erreur lors de l'enregistrement de la salle.")
+      setFormError(err?.message || "Could not save the room.")
     } finally {
       setSubmitting(false)
     }
   }
 
   async function handleDeleteRoom(id: number) {
-    if (!confirm("Supprimer cette salle ?")) return
+    if (!confirm("Delete this room?")) return
     try {
       await deleteClassroom(id)
       setRooms((prev) => prev.filter((r) => r.id !== id))
     } catch (err: any) {
       console.error("Failed to delete room:", err)
-      alert(err?.message || "Erreur lors de la suppression.")
+      alert(err?.message || "Could not delete it.")
     }
   }
 
@@ -233,16 +233,16 @@ export default function RoomsPage() {
                     <DialogTrigger asChild>
                       <Button className="gap-2 shadow-md shadow-primary/20 ml-2">
                         <Plus className="w-4 h-4" />
-                        {editingRoom ? "Modifier la salle" : "Ajouter une salle"}
+                        {editingRoom ? "Edit room" : "Add a room"}
                       </Button>
                     </DialogTrigger>
                     <DialogContent className="max-w-md">
                       <DialogHeader>
-                        <DialogTitle>{editingRoom ? "Modifier la salle" : "Ajouter une salle"}</DialogTitle>
+                        <DialogTitle>{editingRoom ? "Edit room" : "Add a room"}</DialogTitle>
                       </DialogHeader>
                       <form onSubmit={handleSaveRoom} className="space-y-4 py-4">
                         <div className="space-y-2">
-                          <Label>Nom de la salle *</Label>
+                          <Label>Room name *</Label>
                           <Input
                             placeholder="Amphi A"
                             className="h-10"
@@ -253,7 +253,7 @@ export default function RoomsPage() {
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                           <div className="space-y-2">
-                            <Label>Capacité</Label>
+                            <Label>Capacity</Label>
                             <Input
                               type="number"
                               placeholder="150"
@@ -263,7 +263,7 @@ export default function RoomsPage() {
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label>Bâtiment</Label>
+                            <Label>Building</Label>
                             <Input
                               placeholder="Building A"
                               className="h-10"
@@ -273,7 +273,7 @@ export default function RoomsPage() {
                           </div>
                         </div>
                         <div className="space-y-2">
-                          <Label>Équipements</Label>
+                          <Label>Equipment</Label>
                           <Input
                             placeholder="Projector, Microphone, Sound System"
                             className="h-10"
@@ -299,15 +299,15 @@ export default function RoomsPage() {
                               resetForm()
                             }}
                           >
-                            Annuler
+                            Cancel
                           </Button>
                           <Button type="submit" className="flex-1" disabled={submitting}>
                             {submitting ? (
                               <>
                                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                                Enregistrement...
+                                Saving...
                               </>
-                            ) : editingRoom ? "Mettre à jour" : "Créer"}
+                            ) : editingRoom ? "Update" : "Create"}
                           </Button>
                         </div>
                       </form>

@@ -123,9 +123,9 @@ export default function ProfessorsPage() {
       }
       await loadData()
     } catch (error) {
-      const message = error instanceof ApiError ? error.message : "Erreur lors de l'enregistrement"
+      const message = error instanceof ApiError ? error.message : "Could not save"
       toast({
-        title: "Erreur",
+        title: "Error",
         description: message,
         variant: "destructive",
       })
@@ -161,9 +161,9 @@ export default function ProfessorsPage() {
       })
       await loadData()
     } catch (error) {
-      const message = error instanceof ApiError ? error.message : "Erreur lors de la suppression"
+      const message = error instanceof ApiError ? error.message : "Could not delete"
       toast({
-        title: "Erreur",
+        title: "Error",
         description: message,
         variant: "destructive",
       })
@@ -212,7 +212,7 @@ export default function ProfessorsPage() {
                 <div className="text-2xl font-bold">
                   {professors.reduce((acc, p) => acc + (p.total_hours_assigned || 0), 0)}h
                 </div>
-                <div className="text-sm text-muted-foreground">Heures Totales</div>
+                <div className="text-sm text-muted-foreground">Total hours</div>
               </div>
             </CardContent>
           </Card>
@@ -225,7 +225,7 @@ export default function ProfessorsPage() {
                 <div className="text-2xl font-bold">
                   {professors.filter((p) => p.grade).length}
                 </div>
-                <div className="text-sm text-muted-foreground">Avec Grade</div>
+                <div className="text-sm text-muted-foreground">With rank</div>
               </div>
             </CardContent>
           </Card>
@@ -240,7 +240,7 @@ export default function ProfessorsPage() {
                 <div className="relative w-full lg:w-96">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <Input
-                    placeholder="Rechercher par nom, email, grade..."
+                    placeholder="Search by name, email, rank..."
                     className="pl-10 h-10 bg-muted/30 border-border/50 focus:bg-background"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -265,7 +265,7 @@ export default function ProfessorsPage() {
                     </DialogHeader>
                     <form onSubmit={handleSubmit} className="space-y-4 py-4">
                       <div className="space-y-2">
-                        <Label>Prénom *</Label>
+                        <Label>First name *</Label>
                         <Input
                           placeholder="e.g., Ahmed"
                           className="h-10"
@@ -275,7 +275,7 @@ export default function ProfessorsPage() {
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label>Nom *</Label>
+                        <Label>Last name *</Label>
                         <Input
                           placeholder="e.g., Benali"
                           className="h-10"
@@ -296,7 +296,7 @@ export default function ProfessorsPage() {
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label>Grade (optionnel)</Label>
+                        <Label>Rank (optional)</Label>
                         <Input
                           placeholder="e.g., Assistant Professor"
                           className="h-10"
@@ -305,7 +305,7 @@ export default function ProfessorsPage() {
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label>Bureau (optionnel)</Label>
+                        <Label>Office (optional)</Label>
                         <Input
                           placeholder="e.g., Building B, Room 305"
                           className="h-10"
@@ -314,7 +314,7 @@ export default function ProfessorsPage() {
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label>Date d'embauche (optionnel)</Label>
+                        <Label>Hire date (optional)</Label>
                         <Input
                           type="date"
                           className="h-10"
@@ -329,7 +329,7 @@ export default function ProfessorsPage() {
                           onValueChange={(value) => setFormData({ ...formData, professorTypeId: value })}
                         >
                           <SelectTrigger className="h-10">
-                            <SelectValue placeholder="Sélectionner un type" />
+                            <SelectValue placeholder="Select a type" />
                           </SelectTrigger>
                           <SelectContent>
                             {professorTypes.map((type) => (
@@ -351,13 +351,13 @@ export default function ProfessorsPage() {
                           }}
                           disabled={isLoading}
                         >
-                          Annuler
+                          Cancel
                         </Button>
                         <Button type="submit" className="flex-1" disabled={isLoading}>
                           {isLoading ? (
                             <>
                               <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                              {editingProfessor ? "Mise à jour..." : "Création..."}
+                              {editingProfessor ? "Updating..." : "Creating..."}
                             </>
                           ) : (
                             editingProfessor ? "Update" : "Create"
@@ -375,12 +375,12 @@ export default function ProfessorsPage() {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-muted/30 hover:bg-muted/30">
-                    <TableHead className="font-semibold text-foreground">NOM</TableHead>
+                    <TableHead className="font-semibold text-foreground">NAME</TableHead>
                     <TableHead className="font-semibold text-foreground">EMAIL</TableHead>
-                    <TableHead className="font-semibold text-foreground">GRADE</TableHead>
+                    <TableHead className="font-semibold text-foreground">RANK</TableHead>
                     <TableHead className="font-semibold text-foreground">TYPE</TableHead>
-                    <TableHead className="font-semibold text-foreground">BUREAU</TableHead>
-                    <TableHead className="font-semibold text-foreground">HEURES</TableHead>
+                    <TableHead className="font-semibold text-foreground">OFFICE</TableHead>
+                    <TableHead className="font-semibold text-foreground">HOURS</TableHead>
                     <TableHead className="font-semibold text-foreground text-right">ACTIONS</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -464,7 +464,7 @@ export default function ProfessorsPage() {
           <div className="space-y-4 py-4">
             <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
               <p className="text-sm text-amber-800 mb-2">
-                <strong>⚠️ Important :</strong> Notez ce mot de passe temporaire. Il ne sera plus affiché.
+                <strong>⚠️ Important:</strong> Write down this temporary password. It will not be shown again.
               </p>
               <div className="mt-3 p-3 bg-white border border-amber-300 rounded font-mono text-lg text-center select-all">
                 {temporaryPassword}
@@ -477,13 +477,13 @@ export default function ProfessorsPage() {
               onClick={() => {
                 navigator.clipboard.writeText(temporaryPassword || "")
                 toast({
-                  title: "Copié",
-                  description: "Mot de passe copié dans le presse-papiers",
+                  title: "Copied",
+                  description: "Password copied to the clipboard",
                 })
               }}
               className="w-full"
             >
-              Copier le mot de passe
+              Copy password
             </Button>
             <Button
               variant="outline"
@@ -493,7 +493,7 @@ export default function ProfessorsPage() {
               }}
               className="w-full"
             >
-              Fermer
+              Close
             </Button>
           </div>
         </DialogContent>

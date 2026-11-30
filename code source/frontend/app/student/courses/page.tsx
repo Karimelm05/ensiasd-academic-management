@@ -134,7 +134,7 @@ export default function StudentCoursesPage() {
                         htmlFor={`module-${module.id}`}
                         className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
                       >
-                        Ce module a plusieurs éléments
+                        This module has several elements
                       </Label>
                     </div>
 
@@ -144,9 +144,9 @@ export default function StudentCoursesPage() {
                         <p className="text-xs font-semibold text-muted-foreground">Existing elements:</p>
                         {moduleElements[module.id].map((element, idx) => (
                           <div key={element.id} className="text-xs bg-muted/50 p-2 rounded">
-                            <div className="font-medium">Élément {idx + 1}</div>
+                            <div className="font-medium">Element {idx + 1}</div>
                             <div className="text-muted-foreground">
-                              Cours: {element.cours_hours || 0}h | TD: {element.td_hours || 0}h | TP: {element.tp_hours || 0}h
+                              Lecture: {element.cours_hours || 0}h | Tutorial: {element.td_hours || 0}h | Lab: {element.tp_hours || 0}h
                             </div>
                           </div>
                         ))}

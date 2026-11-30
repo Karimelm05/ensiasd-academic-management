@@ -45,7 +45,7 @@ export default function SettingsPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
                     <Label>University Name</Label>
-                    <Input defaultValue="Université des Sciences et Technologies" />
+                    <Input defaultValue="University of Science and Technology" />
                   </div>
                   <div className="space-y-2">
                     <Label>Academic Year</Label>
@@ -102,7 +102,7 @@ export default function SettingsPage() {
 
                 <Button className="gap-2">
                   <Save className="w-4 h-4" />
-                  Enregistrer
+                  Save
                 </Button>
               </CardContent>
             </Card>
@@ -121,11 +121,11 @@ export default function SettingsPage() {
                     <Input type="number" defaultValue="20" />
                   </div>
                   <div className="space-y-2">
-                    <Label>Quota Assistant (heures/semaine)</Label>
+                    <Label>Assistant Quota (hours/week)</Label>
                     <Input type="number" defaultValue="10" />
                   </div>
                   <div className="space-y-2">
-                    <Label>Équivalence TD (multiplicateur)</Label>
+                    <Label>Tutorial Equivalence (multiplier)</Label>
                     <Input type="number" step="0.1" defaultValue="1.5" />
                   </div>
                   <div className="space-y-2">
@@ -146,7 +146,7 @@ export default function SettingsPage() {
                       <Input type="number" defaultValue="35" />
                     </div>
                     <div className="space-y-2">
-                      <Label>Vacataire</Label>
+                      <Label>Adjunct</Label>
                       <Input type="number" defaultValue="25" />
                     </div>
                   </div>
@@ -154,7 +154,7 @@ export default function SettingsPage() {
 
                 <Button className="gap-2">
                   <Save className="w-4 h-4" />
-                  Enregistrer
+                  Save
                 </Button>
               </CardContent>
             </Card>
@@ -177,7 +177,7 @@ export default function SettingsPage() {
 
                 <div className="flex items-center justify-between p-4 rounded-lg border">
                   <div>
-                    <p className="font-medium">Journalisation des actions</p>
+                    <p className="font-medium">Action logging</p>
                     <p className="text-sm text-muted-foreground">Log all admin actions</p>
                   </div>
                   <Switch defaultChecked />
@@ -185,15 +185,15 @@ export default function SettingsPage() {
 
                 <div className="flex items-center justify-between p-4 rounded-lg border">
                   <div>
-                    <p className="font-medium">Expiration de session</p>
-                    <p className="text-sm text-muted-foreground">Déconnecter après inactivité</p>
+                    <p className="font-medium">Session expiry</p>
+                    <p className="text-sm text-muted-foreground">Log out after inactivity</p>
                   </div>
                   <Switch defaultChecked />
                 </div>
 
                 <Button className="gap-2">
                   <Save className="w-4 h-4" />
-                  Enregistrer
+                  Save
                 </Button>
               </CardContent>
             </Card>

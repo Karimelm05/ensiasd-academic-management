@@ -3,7 +3,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import { Badge } from "@/components/ui/badge"
-import { AlertTriangle } from "lucide-react"
 import { getProfessorTypeBadge, getProfessorTypeLabel } from "@/lib/data"
 import type { ProfessorWorkloadItem } from "@/lib/api"
 
@@ -29,22 +28,24 @@ export function WorkloadChart({ professors, compact = false }: WorkloadChartProp
         ) : (
           profList.slice(0, compact ? 4 : undefined).map((prof) => {
             const percentage = ((prof.current_hours || 0) / (prof.max_hours || 1)) * 100
-            const isOverload = prof.is_overloaded || percentage >= 100
-            const isNearLimit = !isOverload && percentage >= 80
+            const isOverload = percentage > 100
+            const isNearLimit = !isOverload && percentage > 80
+            const overBy = Math.round(((prof.current_hours || 0) - (prof.max_hours || 0)) * 10) / 10
 
             return (
               <div key={prof.id} className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
                     <span className="text-sm font-medium">{prof.name}</span>
                     <Badge variant="outline" className={getProfessorTypeBadge(prof.professor_type as any)}>
                       {getProfessorTypeLabel(prof.professor_type as any)}
                     </Badge>
                   </div>
                   <span
-                    className={`shrink-0 text-sm font-medium tabular-nums ${isOverload ? "text-red-600" : isNearLimit ? "text-amber-600" : "text-muted-foreground"}`}
+                    className={`shrink-0 text-right text-sm font-medium tabular-nums ${isOverload ? "text-red-600" : isNearLimit ? "text-amber-600" : "text-muted-foreground"}`}
                   >
                     {prof.current_hours}h / {prof.max_hours}h
+                    {isOverload && <span className="block text-xs">over by {overBy}h</span>}
                   </span>
                 </div>
                 <Progress
@@ -52,12 +53,6 @@ export function WorkloadChart({ professors, compact = false }: WorkloadChartProp
                   value={Math.min(percentage, 100)}
                   className={`h-2 ${isOverload ? "[&>div]:bg-red-500" : isNearLimit ? "[&>div]:bg-amber-500" : ""}`}
                 />
-                {isOverload && (
-                  <p className="flex items-center gap-1.5 text-xs text-red-700">
-                    <AlertTriangle className="size-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-                    Exceeds maximum hours quota
-                  </p>
-                )}
               </div>
             )
           })

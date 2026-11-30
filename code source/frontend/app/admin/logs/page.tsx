@@ -156,7 +156,7 @@ export default function LogsPage() {
 
   return (
     <div className="min-h-screen">
-      <DashboardHeader title="Journaux Système" subtitle="Historique des actions et événements système" />
+      <DashboardHeader title="System Logs" subtitle="History of system actions and events" />
 
       <div className="p-6 space-y-6">
         {/* Stats */}
@@ -168,7 +168,7 @@ export default function LogsPage() {
               </div>
               <div>
                 <p className="text-2xl font-bold">{logs.filter((l) => l.type === "info").length}</p>
-                <p className="text-sm text-muted-foreground">Informations</p>
+                <p className="text-sm text-muted-foreground">Information</p>
               </div>
             </CardContent>
           </Card>
@@ -179,7 +179,7 @@ export default function LogsPage() {
               </div>
               <div>
                 <p className="text-2xl font-bold">{logs.filter((l) => l.type === "warning").length}</p>
-                <p className="text-sm text-muted-foreground">Avertissements</p>
+                <p className="text-sm text-muted-foreground">Warnings</p>
               </div>
             </CardContent>
           </Card>
@@ -190,7 +190,7 @@ export default function LogsPage() {
               </div>
               <div>
                 <p className="text-2xl font-bold">{logs.filter((l) => l.type === "error").length}</p>
-                <p className="text-sm text-muted-foreground">Erreurs</p>
+                <p className="text-sm text-muted-foreground">Errors</p>
               </div>
             </CardContent>
           </Card>
@@ -202,7 +202,7 @@ export default function LogsPage() {
             <div className="relative w-64">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
-                placeholder="Rechercher dans les logs..."
+                placeholder="Search the logs..."
                 className="pl-9"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -213,10 +213,10 @@ export default function LogsPage() {
                 <SelectValue placeholder="Type" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Tous les types</SelectItem>
+                <SelectItem value="all">All types</SelectItem>
                 <SelectItem value="info">Information</SelectItem>
-                <SelectItem value="warning">Avertissement</SelectItem>
-                <SelectItem value="error">Erreur</SelectItem>
+                <SelectItem value="warning">Warning</SelectItem>
+                <SelectItem value="error">Error</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -229,7 +229,7 @@ export default function LogsPage() {
               disabled={isLoading}
             >
               {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
-              Actualiser
+              Refresh
             </Button>
             <Button 
               variant="outline" 
@@ -238,7 +238,7 @@ export default function LogsPage() {
               disabled={logs.length === 0}
             >
               <Download className="w-4 h-4" />
-              Exporter
+              Export
             </Button>
           </div>
         </div>
@@ -246,17 +246,17 @@ export default function LogsPage() {
         {/* Logs List */}
         <Card>
           <CardHeader>
-            <CardTitle>Historique</CardTitle>
+            <CardTitle>History</CardTitle>
           </CardHeader>
           <CardContent>
             {isLoading ? (
               <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
                 <Loader2 className="w-8 h-8 animate-spin mb-4" />
-                <p>Chargement des journaux...</p>
+                <p>Loading logs...</p>
               </div>
             ) : filteredLogs.length === 0 ? (
               <div className="text-center py-12 text-muted-foreground">
-                Aucun journal trouvé.
+                No log entry found.
               </div>
             ) : (
               <div className="space-y-2">
@@ -274,14 +274,14 @@ export default function LogsPage() {
                         <div className="flex items-center gap-2 mb-1">
                           <span className="font-medium">{log.action}</span>
                           <Badge variant="outline" className="text-xs">
-                            {log.type === "info" ? "Info" : log.type === "warning" ? "Attention" : "Erreur"}
+                            {log.type === "info" ? "Info" : log.type === "warning" ? "Attention" : "Error"}
                           </Badge>
                         </div>
                         <p className="text-sm text-muted-foreground font-mono break-all">{log.details}</p>
                         <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
                           <span>Source: {log.user}</span>
                           <span>
-                            {new Date(log.timestamp).toLocaleString("fr-FR", {
+                            {new Date(log.timestamp).toLocaleString("en-US", {
                               day: "numeric",
                               month: "short",
                               year: "numeric",
