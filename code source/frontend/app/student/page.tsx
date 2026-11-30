@@ -111,7 +111,7 @@ export default function StudentDashboard() {
         subtitle={`Bienvenue, ${studentName}`}
       />
 
-      <div className="p-6 space-y-6">
+      <div className="mx-auto w-full max-w-[1600px] p-4 lg:p-6 space-y-6">
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
@@ -147,8 +147,8 @@ export default function StudentDashboard() {
         {/* Today's Schedule */}
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Calendar className="w-5 h-5 text-primary" />
+            <CardTitle className="text-base flex items-center gap-2">
+              <Calendar className="size-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
               Timetable - Today
             </CardTitle>
           </CardHeader>
@@ -211,9 +211,9 @@ export default function StudentDashboard() {
 
         {/* Upcoming Exams Alert */}
         {!loading && upcomingExams.length > 0 && (
-          <Card className="border-red-200 bg-red-50/50">
+          <Card className="border-red-200">
             <CardHeader className="pb-3">
-              <CardTitle className="text-lg flex items-center gap-2 text-red-700">
+              <CardTitle className="text-base flex items-center gap-2 text-red-700">
                 <AlertCircle className="w-5 h-5" />
                 Upcoming Exams
               </CardTitle>
@@ -221,7 +221,7 @@ export default function StudentDashboard() {
             <CardContent>
               <div className="space-y-2">
                 {upcomingExams.map((exam) => (
-                  <div key={exam.id} className="flex items-center justify-between p-3 bg-white rounded-lg border">
+                  <div key={exam.id} className="flex items-center justify-between gap-3 p-3 rounded-lg border">
                     <div>
                       <p className="font-medium">{exam.moduleName}</p>
                       <p className="text-sm text-muted-foreground">
@@ -255,8 +255,8 @@ export default function StudentDashboard() {
             </CardContent>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 xl:grid-cols-1 gap-6">
-            <div className="xl:col-span-1">
+          <div className="grid grid-cols-1 xl:grid-cols-1 gap-6 min-w-0">
+            <div className="min-w-0 overflow-x-auto xl:col-span-1">
               <ScheduleCalendar sessions={sessions} showConflicts={false} />
             </div>
           </div>
