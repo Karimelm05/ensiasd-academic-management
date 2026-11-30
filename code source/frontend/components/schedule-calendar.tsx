@@ -135,8 +135,8 @@ export function ScheduleCalendar({ sessions, onSessionClick, editable = false, s
 
   return (
     <>
-      <Card className="border-2">
-        <CardHeader className="pb-4 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950/20 dark:to-purple-950/20">
+      <Card>
+        <CardHeader className="pb-4">
           <div className="flex items-center justify-between mb-4">
             <div>
               <CardTitle className="flex items-center gap-2 mb-2">
@@ -152,23 +152,23 @@ export function ScheduleCalendar({ sessions, onSessionClick, editable = false, s
           {/* Statistics Bar */}
           <div className="grid grid-cols-5 gap-3 mb-4">
             <div className="bg-white dark:bg-gray-900 p-3 rounded-lg border">
-              <div className="text-2xl font-bold text-blue-600">{stats.total}</div>
+              <div className="text-2xl font-semibold tabular-nums">{stats.total}</div>
               <div className="text-xs text-muted-foreground">Total Sessions</div>
             </div>
             <div className="bg-white dark:bg-gray-900 p-3 rounded-lg border">
-              <div className="text-2xl font-bold text-green-600">{stats.byType.cours || 0}</div>
+              <div className="text-2xl font-semibold tabular-nums">{stats.byType.cours || 0}</div>
               <div className="text-xs text-muted-foreground">Lectures</div>
             </div>
             <div className="bg-white dark:bg-gray-900 p-3 rounded-lg border">
-              <div className="text-2xl font-bold text-orange-600">{stats.byType.td || 0}</div>
+              <div className="text-2xl font-semibold tabular-nums">{stats.byType.td || 0}</div>
               <div className="text-xs text-muted-foreground">Tutorials</div>
             </div>
             <div className="bg-white dark:bg-gray-900 p-3 rounded-lg border">
-              <div className="text-2xl font-bold text-purple-600">{stats.byType.tp || 0}</div>
+              <div className="text-2xl font-semibold tabular-nums">{stats.byType.tp || 0}</div>
               <div className="text-xs text-muted-foreground">Labs</div>
             </div>
             <div className="bg-white dark:bg-gray-900 p-3 rounded-lg border">
-              <div className="text-2xl font-bold text-pink-600">{stats.professors}</div>
+              <div className="text-2xl font-semibold tabular-nums">{stats.professors}</div>
               <div className="text-xs text-muted-foreground">Professors</div>
             </div>
           </div>
@@ -207,7 +207,7 @@ export function ScheduleCalendar({ sessions, onSessionClick, editable = false, s
           <div className="overflow-x-auto">
             <div className="min-w-[900px]">
               {/* Header */}
-              <div className="grid grid-cols-[120px_repeat(6,1fr)] border-b bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
+              <div className="grid grid-cols-[120px_repeat(6,1fr)] border-b bg-muted/50">
                 <div className="p-3 text-xs font-semibold text-muted-foreground flex items-center justify-center">
                   <Clock className="w-4 h-4 mr-2" />
                   TIME
@@ -225,7 +225,7 @@ export function ScheduleCalendar({ sessions, onSessionClick, editable = false, s
               {/* Time slots */}
               {timeSlots.map((timeSlot, timeIdx) => (
                 <div key={timeSlot.label} className="grid grid-cols-[120px_repeat(6,1fr)] border-b min-h-[120px] hover:bg-gray-50/50 dark:hover:bg-gray-900/20 transition-colors">
-                  <div className="p-3 text-sm font-semibold text-muted-foreground border-r bg-gradient-to-r from-gray-50/50 to-transparent dark:from-gray-900/50 flex flex-col items-start justify-center">
+                  <div className="p-3 text-sm font-semibold text-muted-foreground border-r flex flex-col items-start justify-center">
                     <div className="text-base">{timeSlot.label}</div>
                     <div className="text-xs opacity-70">{timeSlot.end}</div>
                   </div>

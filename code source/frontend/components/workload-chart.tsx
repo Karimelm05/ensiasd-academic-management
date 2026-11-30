@@ -30,7 +30,6 @@ export function WorkloadChart({ professors, compact = false }: WorkloadChartProp
             const percentage = ((prof.current_hours || 0) / (prof.max_hours || 1)) * 100
             const isOverload = percentage > 100
             const isNearLimit = !isOverload && percentage > 80
-            const overBy = Math.round(((prof.current_hours || 0) - (prof.max_hours || 0)) * 10) / 10
 
             return (
               <div key={prof.id} className="space-y-2">
@@ -42,10 +41,9 @@ export function WorkloadChart({ professors, compact = false }: WorkloadChartProp
                     </Badge>
                   </div>
                   <span
-                    className={`shrink-0 text-right text-sm font-medium tabular-nums ${isOverload ? "text-red-600" : isNearLimit ? "text-amber-600" : "text-muted-foreground"}`}
+                    className={`shrink-0 text-sm font-medium tabular-nums ${isNearLimit ? "text-amber-600" : "text-muted-foreground"}`}
                   >
                     {prof.current_hours}h / {prof.max_hours}h
-                    {isOverload && <span className="block text-xs">over by {overBy}h</span>}
                   </span>
                 </div>
                 <Progress
