@@ -3,12 +3,10 @@
 The Alembic migrations in `code source/backend/migrations/versions/` were written by the **G1 team** (original project,
 tag `v1-g1-original`). We did not change them. This file records what we tested on 15 Nov 2026 and the setup that works.
 
-> **Verification status.** Static claims were re-verified on 28 Nov 2026 against the files in `main`: the single head
-> (`flask db heads` → `e3c92af91574`), the two branchpoints (`flask db branches`), the `down_revision` links of all 12
-> revisions, the duplicated DDL (`supervisor_id` in `11d8d0c8d40c` line 111 and `e5g7h019ik4e` line 114;
-> `scheduling_constraints` in `d4f6g908hj3d` line 22 and `cb7e222b9273` line 21), `run.py` (`init-db` → `create_all()`,
-> `deploy` → `upgrade()`) and the tool versions. **Live results (the table below) are from the 15 Nov 2026 run**; they
-> were not re-run on 28 Nov.
+> **Verification status.** The live results below were first obtained on 15 Nov 2026 (databases `mig_a` to `mig_d`).
+> On **30 Nov 2026** they were **re-run on `main`** (commit `6a51813`) on an emptied database, `scheduler_clean`, and
+> every error, revision position and schema count came out the same. The re-run corrected one statement, about
+> `python run.py`. The migration files and `run.py` are unchanged since the G1 original.
 
 **Environment of the test:** MariaDB 13.0.2 (local), Python 3.12, Flask-Migrate 4.0.5, Alembic 1.13.1,
 `mysql-connector-python` driver, empty databases created with `CHARACTER SET utf8mb4`.
@@ -78,10 +76,15 @@ flask --app run init-db         # creates the database if needed, then db.create
 flask --app run db stamp head   # tell Alembic the schema is at e3c92af91574
 ```
 
-`python run.py` also calls `db.create_all()` on first start, so it gives the same schema.
-**Do not use `flask deploy` on a new database**: it runs `upgrade()` and hits the failures above.
+`python run.py` calls `db.create_all()` **only when the database does not exist yet**; it then gives the same schema.
+If you created the database yourself (as the comment in `.env.example` suggests), it prints `Database already exists.`
+and creates **no tables**: run `flask --app run init-db`.
 
-After `stamp head`, new migrations can be generated as usual (`flask db migrate -m "..."` then `flask db upgrade`).
+To fill example data afterwards: `python -m scripts.seed.seed_all` (all 12 steps ran on MariaDB 13.0.2 on 30 Nov).
+
+**Do not use `flask --app run deploy` on a new database**: it runs `upgrade()` and fails with the same `1060` error.
+
+After `stamp head`, `flask --app run db upgrade` succeeds with nothing to apply, and new migrations can be generated as usual (`flask db migrate -m "..."` then `flask db upgrade`).
 
 ## Not done (honest limits)
 
