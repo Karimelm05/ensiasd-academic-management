@@ -139,8 +139,7 @@ export default function AdminDashboard() {
     switch (type) {
       case "error": return "bg-red-50"
       case "warning": return "bg-amber-50"
-      case "info": return "bg-blue-50"
-      default: return "bg-muted"
+      default: return "bg-card"
     }
   }
 
@@ -173,7 +172,7 @@ export default function AdminDashboard() {
       )}
 
       {!loading && !error && (
-      <div className="p-4 lg:p-6 space-y-6 animate-fade-in">
+      <div className="mx-auto w-full max-w-[1600px] p-4 lg:p-6 space-y-6 animate-fade-in">
         {/* Stats Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
@@ -210,10 +209,10 @@ export default function AdminDashboard() {
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
           {/* Recent Updates */}
           <div className="xl:col-span-2">
-            <Card className="border-border/50 shadow-sm">
+            <Card>
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-lg font-semibold">Recent Timetable Updates</CardTitle>
+                  <CardTitle className="text-base font-semibold">Recent Timetable Updates</CardTitle>
                   <Link href="/admin/logs">
                     <Button variant="ghost" size="sm" className="text-primary hover:text-primary/80 gap-1">
                       View All <ChevronRight className="w-4 h-4" />
@@ -243,18 +242,18 @@ export default function AdminDashboard() {
 
           {/* System Alerts */}
           <div>
-            <Card className="border-border/50 shadow-sm">
+            <Card>
               <CardHeader className="pb-3">
-                <CardTitle className="text-lg font-semibold">System Alerts</CardTitle>
+                <CardTitle className="text-base font-semibold">System Alerts</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 {systemAlerts.map((alert) => (
                   <div 
                     key={alert.id} 
                     className={cn(
-                      "p-3 rounded-xl border transition-colors",
+                      "p-3 rounded-lg border",
                       getAlertBg(alert.type),
-                      alert.type === "error" ? "border-red-200" : alert.type === "warning" ? "border-amber-200" : "border-blue-200"
+                      alert.type === "error" ? "border-red-200" : alert.type === "warning" ? "border-amber-200" : "border-border"
                     )}
                   >
                     <div className="flex items-start gap-3">
@@ -274,18 +273,16 @@ export default function AdminDashboard() {
         {/* Alerts Section */}
         {!loading && conflicts.length > 0 && (
           <div className="grid grid-cols-1 gap-4">
-            <Card className="border-red-200/50 bg-gradient-to-br from-red-50/50 to-transparent shadow-sm">
+            <Card className="border-red-200">
               <CardHeader className="pb-3">
-                <CardTitle className="text-lg flex items-center gap-2 text-red-700">
-                  <div className="w-8 h-8 rounded-lg bg-red-100 flex items-center justify-center">
-                    <AlertTriangle className="w-4 h-4" />
-                  </div>
+                <CardTitle className="text-base flex items-center gap-2 text-red-700">
+                  <AlertTriangle className="size-4" strokeWidth={1.5} aria-hidden="true" />
                   Conflicts Detected
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
                 {conflicts.slice(0, 5).map((conflict) => (
-                  <div key={conflict.id} className="flex items-center justify-between p-3 bg-white rounded-xl border border-red-100 shadow-sm">
+                  <div key={conflict.id} className="flex items-center justify-between gap-3 p-3 rounded-lg border">
                     <div>
                       <p className="font-medium text-sm">{conflict.module_name}</p>
                       <p className="text-xs text-muted-foreground">{conflict.conflict_reason}</p>
@@ -317,9 +314,9 @@ export default function AdminDashboard() {
         {/* Calendar and Charts */}
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
           <div className="xl:col-span-2">
-            <Card className="border-border/50 shadow-sm">
+            <Card>
               <CardHeader>
-                <CardTitle>Schedule Overview</CardTitle>
+                <CardTitle className="text-base font-semibold">Schedule Overview</CardTitle>
               </CardHeader>
               <CardContent>
                 {loading ? (
