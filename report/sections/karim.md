@@ -12,7 +12,7 @@
 - An environment switch `AUTH_ENABLED=false`, read inside `auth.py`, disables the check for a demo. It is deliberately not in `config.py`, a file edited by another team member.
 
 | Request | Result |
-|---|---|
+|--------------------------------------|----------------------------------------|
 | `AUTH_ENABLED=false` in the backend environment | everything passes (demo switch) |
 | `OPTIONS` (CORS preflight) | always allowed, without a token |
 | `POST /auth/login`, `POST /auth/logout`, `POST /admin/login` | allowed without a token |
@@ -25,6 +25,8 @@
 
 The `OPTIONS` rule matters: the `Authorization` header triggers a CORS preflight on every browser call, and a preflight answered with 401 would break the whole frontend.
 
+**Security follow-ups.** The application now refuses to start with one of the placeholder secret keys printed in the repository, because anyone could sign an administrator token with them, and `.env.example` ships an empty key. We also removed the "Add elements" form of the student courses page: it created course elements, an administrator action, which was an authorization gap.
+
 **Verification.** `tests/test_auth.py` contains 13 tests:
 
 | Group | Tests |
@@ -34,7 +36,7 @@ The `OPTIONS` rule matters: the `Authorization` header triggers a CORS preflight
 | Role rules (5) | any role can `GET`; student `POST` gives 403; student `GET` under `/admin` gives 403; student on `/professor-dashboard` gives 403; admin `POST` passes |
 | Infrastructure (3) | `OPTIONS` preflight without a token is not 401; `/health` stays open; `AUTH_ENABLED=false` lets requests through |
 
-On 28 Nov 2026 the result is **13 passed** when run with `TEST_DATABASE_URL=sqlite:// pytest -q tests`. Run without that variable on the branch alone, the 13 tests **error**: the shared `tests/conftest.py` expects `TestingConfig` to default to SQLite, a change that lives on Yahya's `feat/pytest-suite`. Until that branch is merged, the variable must be set (or `conftest.py` must set it with `os.environ.setdefault`). The rules were also checked against the real URL map of the application (126 rules). A manual test in the browser was run on 18 Nov 2026 with the three roles: logged in as admin, professor and student; dashboards load; `POST /majors` returns 400 as admin (authorised, empty body rejected) and 403 as professor and student; no token gives 401. It predates the changes made on 29 Nov.
+On `main` (commit `586fefb`, 30 Nov 2026) they all pass with a plain `pytest`, on the in-memory SQLite database of the test configuration. The rules were also checked against the real URL map of the application (126 rules). A manual test in the browser was run on 18 Nov 2026 with the three roles: logged in as admin, professor and student; dashboards load; `POST /majors` returns 400 as admin (authorised, empty body rejected) and 403 as professor and student; no token gives 401. This test predates the changes made on 29 Nov and was not repeated for them.
 
 #### 4.1.2 Frontend client
 
@@ -50,7 +52,7 @@ All API calls of the frontend go through two files, which kept the change small:
 
 A 403 is not handled globally on purpose: the user stays logged in and the page shows the message "Forbidden".
 
-Unifying the two HTTP clients (task T12, optional) was not done: they still coexist, and the axios base URL still reads `FLASK_API_URL`, which is not exposed to the browser in Next.js, so it falls back to `http://localhost:5000/api/v1`. [PENDING MERGE: `refactor/api-client` (T12, optional; remove this sentence if T12 is not done)]
+Unifying the two HTTP clients (an optional task) was not done: they still coexist, and the axios base URL still reads `FLASK_API_URL`, which Next.js does not expose to the browser, so it falls back to `http://localhost:5000/api/v1`.
 
 #### 4.1.3 Migrations
 
@@ -65,7 +67,7 @@ Unifying the two HTTP clients (task T12, optional) was not done: they still coex
 
 Because DDL is not transactional in MySQL and MariaDB, a failed upgrade also leaves the database half-migrated. The initial revision alone gives 20 tables and 98 columns, so it is not a snapshot of the final models.
 
-**Supported setup.** `flask init-db` builds 22 tables and 205 columns. After `flask db stamp head`, `flask db current` gives `e3c92af91574` and `flask db check` reports "No new upgrade operations detected", so the models and the database agree. The setup to use is therefore `init-db` then `db stamp head`, and `flask deploy` must not be used on a new database. This is written in `docs/MIGRATIONS.md`.
+**Supported setup.** `flask init-db` builds 22 tables and 205 columns. After `flask db stamp head`, `flask db current` gives `e3c92af91574` and `flask db check` reports "No new upgrade operations detected", so the models and the database agree. The setup to use is therefore `init-db` then `db stamp head`, and `flask deploy` must not be used on a new database. This is written in `docs/MIGRATIONS.md` (branch `fix/migration-heads`, not yet merged into `main` at the time of writing).
 
 **Not done.** We did not fix the G1 migrations: it would mean guarding every operation of the broken revisions or replacing the chain, which changes the G1 history and could not be tested in the time available. `downgrade` was not tested, and only MariaDB was tested, not MySQL 8.
 
@@ -74,5 +76,5 @@ Because DDL is not transactional in MySQL and MariaDB, a failed upgrade also lea
 - **No token revocation.** A token stays valid for 8 hours after logout or after the user is deleted. Logout only clears the token in the browser.
 - **The token is stored in `localStorage`**, so it can be read by any script running in the page after an XSS attack. We accepted this trade-off instead of using an httpOnly cookie.
 - **One token for all browser tabs.** Logging in as a student in a second tab replaces the admin token of the first tab, whose write requests then receive 403.
-- **No ownership check.** A logged-in professor can read `/professor-dashboard/<id>` of another professor, and any logged-in role can read `/users` and `/students` (the password hash is not returned).
-- A frontend served from another origin than `http://localhost:3000` or `http://127.0.0.1:3000` has its CORS preflights refused once the CORS restriction of section 4.2 is merged.
+- **No ownership check.** A logged-in professor can read `/professor-dashboard/<id>` of another professor, and any logged-in role can read `/users`, `/students` and `/professors`, which includes the hourly cost of professors (password hashes are not returned).
+- A frontend served from an origin that is not listed in `CORS_ORIGINS` (by default `http://localhost:3000` and `http://127.0.0.1:3000`) has its CORS preflights refused.
