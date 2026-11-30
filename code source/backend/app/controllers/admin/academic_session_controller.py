@@ -2,6 +2,7 @@ from flask import jsonify, request
 from app.utils.request_helpers import parse_request_json
 from datetime import datetime
 from app.models import AcademicSession, Admin, User, Notification, db
+from app.utils.validators import ValidationError, validate_date_range
 
 
 def create_academic_session():
@@ -42,26 +43,8 @@ def create_academic_session():
         except Exception:
             pass
         
-        # Parse dates
-        try:
-            start_date = datetime.strptime(
-                data['start_date'], '%Y-%m-%d'
-            ).date()
-            end_date = datetime.strptime(
-                data['end_date'], '%Y-%m-%d'
-            ).date()
-        except ValueError:
-            return (
-                jsonify({'error': 'Invalid date format. Use YYYY-MM-DD'}),
-                400,
-            )
-        
-        # Validate dates
-        if start_date >= end_date:
-            return (
-                jsonify({'error': 'Start date must be before end date'}),
-                400,
-            )
+        # Parse and validate dates
+        start_date, end_date = validate_date_range(data['start_date'], data['end_date'])
         
         # Verify admin exists
         admin = Admin.query.get(data['admin_id']) if data.get('admin_id') else None
@@ -94,6 +77,9 @@ def create_academic_session():
             'message': 'Academic session created successfully',
             'academic_session': _format_academic_session(academic_session)
         }), 201
+    except ValidationError as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 400
     except Exception as e:
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
@@ -150,30 +136,10 @@ def update_academic_session(session_id):
             session.name = data['name']
         if 'academic_year' in data:
             session.academic_year = data['academic_year']
-        if 'start_date' in data:
-            try:
-                session.start_date = datetime.strptime(
-                    data['start_date'], '%Y-%m-%d'
-                ).date()
-            except ValueError:
-                return (
-                    jsonify({
-                        'error': 'Invalid start_date format. Use YYYY-MM-DD'
-                    }),
-                    400,
-                )
-        if 'end_date' in data:
-            try:
-                session.end_date = datetime.strptime(
-                    data['end_date'], '%Y-%m-%d'
-                ).date()
-            except ValueError:
-                return (
-                    jsonify({
-                        'error': 'Invalid end_date format. Use YYYY-MM-DD'
-                    }),
-                    400,
-                )
+        if 'start_date' in data or 'end_date' in data:
+            new_start = data.get('start_date', session.start_date)
+            new_end = data.get('end_date', session.end_date)
+            session.start_date, session.end_date = validate_date_range(new_start, new_end)
         
         # Handle is_active update
         if 'is_active' in data:
@@ -191,6 +157,9 @@ def update_academic_session(session_id):
             'message': 'Academic session updated successfully',
             'academic_session': _format_academic_session(session)
         }), 200
+    except ValidationError as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 400
     except Exception as e:
         db.session.rollback()
         return jsonify({'error': str(e)}), 500

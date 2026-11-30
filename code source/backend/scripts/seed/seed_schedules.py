@@ -26,7 +26,7 @@ def seed_schedules(config_name: str | None = None):
 
         created = 0
         time_slots = ['09:00-11:00', '11:00-13:00', '14:00-16:00', '16:00-18:00']
-        statuses = ['scheduled', 'confirmed', 'held', 'cancelled']
+        statuses = ['scheduled', 'published', 'completed', 'cancelled']
         
         from datetime import timedelta
         base_date = date.today()
