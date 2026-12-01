@@ -4,7 +4,6 @@ subtitle: "Audit, security, reliability and documentation of an existing timetab
 author: "Karim EL MESKI, Yahya ELMHADER, Mostafa EL HARCHY"
 date: "November 2026"
 geometry: margin=2.5cm
-block-headings: true
 ---
 
 <!-- Source file. Sections 4.1 to 4.3 are kept in sections/*.md, one per author.
