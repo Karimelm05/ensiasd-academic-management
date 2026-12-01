@@ -90,7 +90,7 @@ These are the ten findings of our initial audit.
 | Karim | Improvement log and task briefs; token authentication (backend, tests, frontend client); seed-script fix; migration check; frontend build fix | #1, #2, #14, #16, #17 |
 | Yahya | Dead-code removal, CORS and secret key, solver logging | #7, #8, #10 |
 | Yahya, Karim | Pytest suite | #13 |
-| Mostafa, Karim | Input validation, conflict resolution, analytics | #9, #11, #12 |
+| Mostafa| Input validation, conflict resolution, analytics | #9, #11, #12 |
 | Mostafa, Karim | READMEs and archive of the G1 phase documents | #3, #4 |
 
 Karim also integrated the pull requests and assembled this report. The presentation and the report section 4.3 are the work of Mostafa and Karim (#6, #5). The interface identity (name Tempus, logo, palette, typography) was designed by Mostafa and applied to the frontend by Karim.
