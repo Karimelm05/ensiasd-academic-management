@@ -5,13 +5,7 @@ author: "Karim EL MESKI, Yahya ELMHADER, Mostafa EL HARCHY"
 date: "November 2026"
 geometry: margin=2.5cm
 block-headings: true
-header-includes:
-  - |
-    ```{=latex}
-    \renewcommand{\_}{\textunderscore\allowbreak}
-    \setlength{\emergencystretch}{3em}
-    ```
----
+
 
 <!-- Source file. Sections 4.1 to 4.3 are kept in sections/*.md, one per author.
      Run ./assemble.sh to expand the include lines into build/report_full.md.
